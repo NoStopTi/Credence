@@ -1,0 +1,19 @@
+services:
+  credence-app-homo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-credence-homo
+    ports:
+      - "5271:80"
+    environment:
+      ConnectionStrings__CEACConnection: "Server=db-credence-prod;Port=3306;Database=HOMO;User=${DB_USER_PROD};Password=${DB_USER_PROD_PASS}"
+      ASPNETCORE_URLS: "http://+:80"
+      HOST_NAME: "app-credence-homo"
+    networks:
+      - backend
+
+networks:
+  backend:
+    name: credence-network
+    driver: bridge

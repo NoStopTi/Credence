@@ -1,0 +1,72 @@
+namespace Credence.Domain.UserContext.Constants;
+
+/// <summary>
+/// Códigos de permissão emitidos como claim "permission" no JWT.
+/// Este é o contrato entre a Credence.Api (emissor) e qualquer API consumidora
+/// (ex.: CustomerEmployeeAC.Api) que valide o token — os códigos devem
+/// permanecer sincronizados manualmente até existir um pacote de contratos compartilhado.
+/// </summary>
+public static class PermissionsConst
+{
+    public static class Employees
+    {
+        public const string View = "employees.view";
+        public const string Create = "employees.create";
+        public const string Update = "employees.update";
+        public const string Terminate = "employees.terminate";
+        public const string ManageFolderAccess = "employees.manage_folder_access";
+        public const string CheckStatus = "employees.check_status";
+    }
+
+    public static class Machines
+    {
+        public const string View = "machines.view";
+        public const string Create = "machines.create";
+        public const string Delete = "machines.delete";
+        public const string Heartbeat = "machines.heartbeat";
+        public const string Report = "machines.report";
+    }
+
+    public static class CompanyCustomers
+    {
+        public const string View = "company_customers.view";
+        public const string Create = "company_customers.create";
+    }
+
+    public static class Uploads
+    {
+        public const string Manage = "uploads.manage";
+    }
+
+    public static class Emails
+    {
+        public const string Send = "emails.send";
+    }
+
+    public static class AggregateApps
+    {
+        public const string Manage = "aggregate_apps.manage";
+        public const string Read = "aggregate_apps.read";
+    }
+
+    public static IReadOnlyList<(string Code, string Description)> All { get; } =
+    [
+        (Employees.View, "Visualizar funcionários"),
+        (Employees.Create, "Cadastrar funcionários"),
+        (Employees.Update, "Atualizar funcionários"),
+        (Employees.Terminate, "Desligar funcionários"),
+        (Employees.ManageFolderAccess, "Gerenciar permissões de pasta de funcionários"),
+        (Employees.CheckStatus, "Consultar o próprio status de desligamento (uso por agente de máquina)"),
+        (Machines.View, "Visualizar máquinas"),
+        (Machines.Create, "Cadastrar máquinas"),
+        (Machines.Delete, "Remover máquinas"),
+        (Machines.Heartbeat, "Enviar heartbeat e consultar regras de negócio (uso por agente de máquina)"),
+        (Machines.Report, "Enviar relatório de hardware (uso por agente de máquina)"),
+        (CompanyCustomers.View, "Visualizar clientes"),
+        (CompanyCustomers.Create, "Cadastrar clientes"),
+        (Uploads.Manage, "Gerenciar uploads de arquivos"),
+        (Emails.Send, "Enviar e-mails"),
+        (AggregateApps.Manage, "Gerenciar aplicativos agregados"),
+        (AggregateApps.Read, "Consultar aplicativos agregados (uso por agente de máquina)"),
+    ];
+}

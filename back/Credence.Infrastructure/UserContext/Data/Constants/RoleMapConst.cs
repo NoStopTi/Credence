@@ -1,0 +1,35 @@
+namespace Credence.Infrastructure.UserContext.Data.Constants;
+
+public static class RoleMapConst
+{
+    public const string TableName = "roles";
+
+    public static class Constraints
+    {
+        public const string PrimaryKey = "PK_roles";
+        public const string NameIndex = "IX_roles_name";
+    }
+
+    public static class ColumnTypes
+    {
+        public const string Varchar = "VARCHAR";
+    }
+
+    public static class Columns
+    {
+        public const string Id = "id";
+        public const string Name = "name";
+    }
+
+    public static class Lengths
+    {
+        public const int Name = 100;
+    }
+
+    public static class UserRoles
+    {
+        public const string TableName = "user_roles";
+        public const string UserIdColumn = "user_id";
+        public const string RoleIdColumn = "role_id";
+    }
+}

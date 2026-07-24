@@ -1,0 +1,8 @@
+using Credence.Domain.UserContext.Entities;
+
+namespace Credence.Application.UserContext.Repositories.Abstractions;
+
+public interface IPermissionRepository
+{
+    Task<IReadOnlyList<Permission>> FindByCodesAsync(IReadOnlyCollection<string> codes, CancellationToken cancellationToken = default);
+}

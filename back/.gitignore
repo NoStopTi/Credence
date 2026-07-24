@@ -1,0 +1,24 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+
+## Visual Studio / Rider
+.vs/
+.idea/
+*.userosscache
+*.sln.docstates
+
+## Test results
+[Tt]est[Rr]esult*/
+*.trx
+
+## Local secrets / overrides
+appsettings.*.local.json
+*.local.json
+.env
+
+## OS
+Thumbs.db
+.DS_Store

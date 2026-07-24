@@ -1,0 +1,172 @@
+# Arquitetura de Autenticação — Credence + CustomerEmployeeAC + Conductor
+
+Três repositórios independentes, sem qualquer referência de projeto entre si, compõem
+um único sistema de identidade e autorização:
+
+- **Credence** (`D:\Projects\credence\back`) — este repositório. Emite os tokens.
+- **CustomerEmployeeAC.Api** (`D:\Projects\customerEmployeeAC`) — API de negócio, valida os tokens.
+- **Conductor.Ws** (`D:\Projects\conductor`) — serviço Windows instalado nas máquinas dos
+  funcionários, consome a `CustomerEmployeeAC.Api` como cliente machine-to-machine.
+
+```mermaid
+flowchart LR
+    subgraph Humano
+        FE[Frontend Angular]
+    end
+    subgraph Maquina
+        CW["Conductor.Ws (Windows Service)"]
+    end
+    FE -- "login e-mail/senha + 2FA" --> CR[Credence.Api]
+    CW -- "client_credentials" --> CR
+    CR -- "JWT HS256" --> FE
+    CR -- "JWT HS256" --> CW
+    FE -- "Bearer JWT" --> CE[CustomerEmployeeAC.Api]
+    CW -- "Bearer JWT" --> CE
+    CE -. "valida assinatura/issuer/audience<br/>com o mesmo SecretKey, sem chamada de rede" .-> CR
+```
+
+`CustomerEmployeeAC.Api` nunca chama a `Credence.Api` em tempo de requisição — ela valida o
+JWT localmente (mesma `SecretKey`/`Issuer`/`Audience` configurados nos dois lados).
+
+## Domínio (`Credence.Domain/UserContext`)
+
+| Entidade | Papel |
+|---|---|
+| `User` | usuário humano — login e-mail/senha, 2FA (TOTP), lockout por tentativas, reset de senha |
+| `Role` | agrupamento nomeado de `Permission`s, atribuído a `User`s (N:N) |
+| `Permission` | código fixo (`employees.view`, `machines.heartbeat`, ...), seedado via migration |
+| `Client` | credencial machine-to-machine (`ClientId` + hash do secret), com `Permission`s próprias (N:N) — não tem e-mail/senha |
+
+Não existe "role de máquina": um `Client` recebe `Permission`s diretamente, sem passar por `Role`.
+
+## Dois grants, um único emissor
+
+### 1. Resource Owner (usuário humano) — fluxo pré-existente
+
+`POST /v1/auth/login` — e-mail/senha (+ código 2FA se ativo) → `access_token` (60 min,
+configurável) + `refresh_token` (7 dias).
+
+Claims emitidas: `sub` (UserId), `email`, `name`, `role` (uma por `Role` atribuída), `permission`
+(uma por `Permission` de todas as `Role`s do usuário, sem duplicar).
+
+### 2. Client Credentials (máquina) — introduzido nesta fase
+
+`POST /v1/auth/token`:
+
+```json
+{ "grantType": "client_credentials", "clientId": "...", "clientSecret": "..." }
+```
+
+→ `access_token` (15 min, sem refresh token — o cliente simplesmente solicita outro quando expira).
+
+Claims emitidas: `sub` (ClientId), `client_name`, `permission` (uma por `Permission` do `Client`).
+Sem `role`, sem `email`.
+
+Os dois tipos de token são indistinguíveis para quem só olha a claim `permission` — é isso que
+permite à `CustomerEmployeeAC.Api` usar a mesma infraestrutura de `[Authorize(Policy=...)]`
+para usuário humano e para máquina.
+
+## Catálogo de permissões (`PermissionsConst`)
+
+| Código | Descrição | Consumido por |
+|---|---|---|
+| `employees.view` | Visualizar funcionários | Frontend |
+| `employees.create` | Cadastrar funcionários | Frontend |
+| `employees.update` | Atualizar funcionários / vincular máquina | Frontend |
+| `employees.terminate` | Desligar funcionários | Frontend |
+| `employees.manage_folder_access` | Criar/remover regras de acesso a pasta | Frontend |
+| `employees.check_status` | Consultar o próprio status/pastas (self-check) | Conductor.Ws |
+| `machines.view` | Visualizar máquinas | Frontend |
+| `machines.create` | Cadastrar máquinas | Frontend |
+| `machines.delete` | Remover máquinas | Frontend |
+| `machines.heartbeat` | Enviar heartbeat / consultar regras de negócio | Conductor.Ws |
+| `machines.report` | Enviar relatório de hardware | Agente de máquina |
+| `company_customers.view` | Visualizar clientes | Frontend |
+| `company_customers.create` | Cadastrar clientes | Frontend |
+| `uploads.manage` | Upload de arquivos (NF-e) | Frontend |
+| `emails.send` | Enviar e-mail | Frontend |
+| `aggregate_apps.manage` | CRUD de aplicativos agregados | Frontend |
+| `aggregate_apps.read` | Consultar aplicativos agregados | Conductor.Ws |
+
+> ⚠️ Este catálogo é **duplicado manualmente** em
+> `CustomerEmployeeAC.Api/Configurations/Constants/PermissionsConst.cs` — não existe pacote de
+> contratos compartilhado entre os dois repositórios. Qualquer novo código de permissão
+> precisa ser adicionado nos dois lados, com o mesmo valor de string.
+
+## Referência de endpoints (`Credence.Api`)
+
+| Método | Rota | Autenticação | Descrição |
+|---|---|---|---|
+| POST | `/v1/auth/register` | pública | cadastro de usuário |
+| POST | `/v1/auth/confirm-email` | pública | confirma e-mail |
+| POST | `/v1/auth/login` | pública | login e-mail/senha |
+| POST | `/v1/auth/token` | pública | client credentials (máquina) |
+| POST | `/v1/auth/refresh` | pública | renova access token via refresh token |
+| POST | `/v1/auth/password/reset-request` | pública | solicita reset de senha |
+| POST | `/v1/auth/password/reset` | pública | efetiva reset de senha |
+| GET | `/v1/auth/two-factor/setup` | usuário autenticado | gera secret TOTP |
+| POST | `/v1/auth/two-factor/confirm` | usuário autenticado | confirma ativação do 2FA |
+| POST | `/v1/auth/two-factor/verify` | pública (parte do fluxo de login) | valida código 2FA |
+| DELETE | `/v1/auth/two-factor/disable` | usuário autenticado | desativa 2FA |
+| POST | `/v1/admin/users/{id}/lock` | autenticado* | bloqueia usuário |
+| POST | `/v1/admin/users/{id}/unlock` | autenticado* | desbloqueia usuário |
+| POST | `/v1/admin/roles` | autenticado* | cria role + concede permissões |
+| POST | `/v1/admin/users/{userId}/roles/{roleId}` | autenticado* | atribui role a usuário |
+| DELETE | `/v1/admin/users/{userId}/roles/{roleId}` | autenticado* | remove role de usuário |
+| POST | `/v1/admin/clients` | autenticado* | cria client + retorna secret (uma única vez) |
+
+`*` — hoje é `.RequireAuthorization()` genérico (qualquer usuário logado), **sem** policy de
+permissão específica.
+
+**Gap conhecido**: qualquer usuário autenticado pode hoje criar roles, criar clients ou
+bloquear/desbloquear outros usuários — não há uma permissão tipo `identity.admin` protegendo
+esses 6 endpoints. Recomendo introduzi-la antes de abrir cadastro de usuários além da equipe
+interna que already existe.
+
+## Runbook: provisionar uma máquina nova para o `Conductor.Ws`
+
+1. Chamar `POST /v1/admin/clients` (com um usuário autenticado):
+
+   ```json
+   {
+     "name": "conductor-<identificador-da-maquina>",
+     "permissionCodes": ["machines.heartbeat", "employees.check_status", "aggregate_apps.read"]
+   }
+   ```
+
+2. Guardar a resposta — `clientSecret` só aparece **nesta resposta**, não é recuperável depois
+   (só o hash BCrypt fica persistido):
+
+   ```json
+   {
+     "id": "...",
+     "clientId": "a1b2c3...",
+     "clientSecret": "xY9...",
+     "name": "conductor-...",
+     "permissionCodes": ["machines.heartbeat", "employees.check_status", "aggregate_apps.read"]
+   }
+   ```
+
+3. Gravar em `C:\Users\Public\nsti_settings\settings\ClientCredentials.json` na máquina de destino:
+
+   ```json
+   { "ClientId": "a1b2c3...", "ClientSecret": "xY9..." }
+   ```
+
+4. Reiniciar o `ConductorService` — o `AccessTokenProvider` lê o arquivo na primeira chamada e
+   cacheia o token em memória.
+
+Se o `Client` precisar ser revogado (máquina desativada ou credencial comprometida), **não
+existe hoje um endpoint de revogação exposto** — `Client.Revoke()` já existe no domínio, falta
+expor via um endpoint administrativo. Fica como próximo passo.
+
+## Segurança
+
+- `SecretKey` em `appsettings.json` é um placeholder — em produção precisa vir de variável de
+  ambiente/secret manager, e ser **idêntica** nos dois lados (Credence emissor / CustomerEmployeeAC
+  validador).
+- Tokens de client credentials são deliberadamente curtos (15 min) — não há refresh token nesse
+  grant; o cliente deve re-autenticar (reenviar `client_id`/`client_secret`) quando o token expira.
+- Senhas de usuário e secrets de `Client` usam o mesmo `BCrypt` (work factor 12).
+- `ClockSkew = TimeSpan.Zero` na validação do token — os hosts envolvidos precisam ter o relógio
+  sincronizado (NTP), senão tokens recém-emitidos podem ser rejeitados como expirados/ainda-não-válidos.

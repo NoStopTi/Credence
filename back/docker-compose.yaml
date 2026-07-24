@@ -1,0 +1,58 @@
+
+services:
+  credence-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-credence-prod
+    ports:
+      - "5370:80"
+    depends_on:
+      - mysql
+    environment:
+      prod-credence-cs: "Server=db-credence-prod;Port=3306;Database=CEAC;User=${DB_USER_PROD};Password=${DB_USER_PROD_PASS}"
+      ASPNETCORE_URLS: "http://+:80"
+      HOST_NAME: "app-credence-prod"
+    networks:
+      - backend
+
+  credence-app-homo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-credence-homo
+    ports:
+      - "5371:80"
+    depends_on:
+      - mysql
+    environment:
+      homo-credence-cs: "Server=db-credence-prod;Port=3306;Database=HOMO;User=${DB_USER_PROD};Password=${DB_USER_PROD_PASS}"
+      ASPNETCORE_URLS: "http://+:80"
+      HOST_NAME: "app-credence-homo"
+    networks:
+      - backend
+
+  mysql:
+    image: mysql:8.0
+    container_name: db-credence-prod
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: customerEmployeeAC
+      MYSQL_USER: ${DB_USER_PROD}
+      MYSQL_PASSWORD: ${DB_USER_PROD_PASS}
+      HOST_NAME: "db-credence-prod"
+    ports:
+      - "3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - backend
+
+volumes:
+  mysql_data:
+
+networks:
+  backend:
+    driver: bridge
+    name: ce-network
