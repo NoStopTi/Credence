@@ -49,6 +49,17 @@ public static class PermissionsConst
         public const string Read = "aggregate_apps.read";
     }
 
+    /// <summary>
+    /// Superusuário do próprio Credence: administrar usuários, papéis e clients
+    /// machine-to-machine. Protege os endpoints sob /v1/admin — sem ela, qualquer usuário
+    /// autenticado poderia bloquear/desbloquear contas, criar papéis ou emitir credenciais
+    /// de máquina (gap descrito em docs/ARCHITECTURE.md).
+    /// </summary>
+    public static class Identity
+    {
+        public const string Admin = "identity.admin";
+    }
+
     public static IReadOnlyList<(string Code, string Description)> All { get; } =
     [
         (Employees.View, "Visualizar funcionários"),
@@ -68,5 +79,6 @@ public static class PermissionsConst
         (Emails.Send, "Enviar e-mails"),
         (AggregateApps.Manage, "Gerenciar aplicativos agregados"),
         (AggregateApps.Read, "Consultar aplicativos agregados (uso por agente de máquina)"),
+        (Identity.Admin, "Administrar usuários, papéis e clients (superusuário do Credence)"),
     ];
 }

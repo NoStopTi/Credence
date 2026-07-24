@@ -108,20 +108,42 @@ para usuário humano e para máquina.
 | POST | `/v1/auth/two-factor/confirm` | usuário autenticado | confirma ativação do 2FA |
 | POST | `/v1/auth/two-factor/verify` | pública (parte do fluxo de login) | valida código 2FA |
 | DELETE | `/v1/auth/two-factor/disable` | usuário autenticado | desativa 2FA |
-| POST | `/v1/admin/users/{id}/lock` | autenticado* | bloqueia usuário |
-| POST | `/v1/admin/users/{id}/unlock` | autenticado* | desbloqueia usuário |
-| POST | `/v1/admin/roles` | autenticado* | cria role + concede permissões |
-| POST | `/v1/admin/users/{userId}/roles/{roleId}` | autenticado* | atribui role a usuário |
-| DELETE | `/v1/admin/users/{userId}/roles/{roleId}` | autenticado* | remove role de usuário |
-| POST | `/v1/admin/clients` | autenticado* | cria client + retorna secret (uma única vez) |
+| POST | `/v1/admin/users/{id}/lock` | `identity.admin` | bloqueia usuário |
+| POST | `/v1/admin/users/{id}/unlock` | `identity.admin` | desbloqueia usuário |
+| POST | `/v1/admin/roles` | `identity.admin` | cria role + concede permissões |
+| POST | `/v1/admin/users/{userId}/roles/{roleId}` | `identity.admin` | atribui role a usuário |
+| DELETE | `/v1/admin/users/{userId}/roles/{roleId}` | `identity.admin` | remove role de usuário |
+| POST | `/v1/admin/clients` | `identity.admin` | cria client + retorna secret (uma única vez) |
 
-`*` — hoje é `.RequireAuthorization()` genérico (qualquer usuário logado), **sem** policy de
-permissão específica.
+Esses 6 endpoints exigem a policy `IdentityAdmin` (`Credence.Api/Authorization/AuthorizationPolicyConst.cs`),
+que checa a claim `permission = identity.admin` no token. Antes desta correção, eles usavam
+apenas `.RequireAuthorization()` genérico — qualquer usuário autenticado podia criar roles,
+criar clients ou bloquear/desbloquear outros usuários. Ver runbook de bootstrap abaixo para
+conceder essa permissão ao primeiro administrador.
 
-**Gap conhecido**: qualquer usuário autenticado pode hoje criar roles, criar clients ou
-bloquear/desbloquear outros usuários — não há uma permissão tipo `identity.admin` protegendo
-esses 6 endpoints. Recomendo introduzi-la antes de abrir cadastro de usuários além da equipe
-interna que already existe.
+## Runbook: bootstrap do primeiro administrador
+
+Todos os endpoints sob `/v1/admin` e `/v1/admin/roles` exigem a permissão `identity.admin`.
+Como não existe (propositalmente) nenhum endpoint self-service para conceder essa permissão —
+seria uma escalação de privilégio óbvia — o primeiro administrador precisa ser promovido
+diretamente no banco:
+
+1. Cadastrar o usuário normalmente (`POST /v1/auth/register` + confirmação de e-mail).
+2. A migration `AddIdentityAdminRole` já semeia um papel `Administrator` com todas as
+   permissões do catálogo, inclusive `identity.admin`. Vincular o usuário a esse papel:
+
+   ```sql
+   INSERT INTO user_roles (user_id, role_id)
+   SELECT u.id, r.id
+   FROM users u, roles r
+   WHERE u.email = 'admin@suaempresa.com' AND r.name = 'Administrator';
+   ```
+
+3. Pedir para o usuário refazer login — a claim `permission=identity.admin` só entra em um
+   token novo (tokens já emitidos não são revalidados contra o banco a cada request).
+
+Depois disso, esse usuário pode usar `POST /v1/admin/roles` para criar papéis mais restritos
+para os demais administradores, sem precisar repetir este passo manual.
 
 ## Runbook: provisionar uma máquina nova para o `Conductor.Ws`
 
@@ -170,3 +192,9 @@ expor via um endpoint administrativo. Fica como próximo passo.
 - Senhas de usuário e secrets de `Client` usam o mesmo `BCrypt` (work factor 12).
 - `ClockSkew = TimeSpan.Zero` na validação do token — os hosts envolvidos precisam ter o relógio
   sincronizado (NTP), senão tokens recém-emitidos podem ser rejeitados como expirados/ainda-não-válidos.
+- CORS é restrito por configuração (`Cors:AllowedOrigins`) — sem origens configuradas, nenhuma
+  é liberada. Nunca configurar `AllowAnyOrigin`; a policy exige lista explícita de origens.
+- A connection string do MySQL vem de variável de ambiente (`prod-credence-cs` >
+  `dev-credence-cs` > `homo-credence-cs`, primeira definida vence) — ver `README.md`. Uma
+  versão anterior deste código só lia `dev-credence-cs`, o que faria a aplicação subir com
+  connection string vazia em homologação/produção; foi corrigido em `Credence.Infrastructure/DependencyInjection.cs`.

@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credence.Infrastructure", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credence.Api", "Credence.Api\Credence.Api.csproj", "{CE43FAD6-20F6-4AAE-909A-69ABEB31C72C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Credence.Domain.Tests", "Credence.Domain.Tests\Credence.Domain.Tests.csproj", "{8872F768-5DA6-498D-86A3-0EA99FF4DC04}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +71,18 @@ Global
 		{CE43FAD6-20F6-4AAE-909A-69ABEB31C72C}.Release|x64.Build.0 = Release|Any CPU
 		{CE43FAD6-20F6-4AAE-909A-69ABEB31C72C}.Release|x86.ActiveCfg = Release|Any CPU
 		{CE43FAD6-20F6-4AAE-909A-69ABEB31C72C}.Release|x86.Build.0 = Release|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Debug|x64.Build.0 = Debug|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Debug|x86.Build.0 = Debug|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Release|x64.ActiveCfg = Release|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Release|x64.Build.0 = Release|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Release|x86.ActiveCfg = Release|Any CPU
+		{8872F768-5DA6-498D-86A3-0EA99FF4DC04}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -38,6 +38,17 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
             InvalidRefreshTokenException => (StatusCodes.Status401Unauthorized, exception.Message),
             InvalidTwoFactorCodeException => (StatusCodes.Status400BadRequest, exception.Message),
             InvalidTwoFactorSessionException => (StatusCodes.Status401Unauthorized, exception.Message),
+            EmailNotConfirmedException => (StatusCodes.Status403Forbidden, exception.Message),
+            EmailConfirmationTokenInvalidException => (StatusCodes.Status400BadRequest, exception.Message),
+            EmailConfirmationTokenExpiredException => (StatusCodes.Status400BadRequest, exception.Message),
+            InvalidEmailException => (StatusCodes.Status400BadRequest, exception.Message),
+            RoleNotFoundException => (StatusCodes.Status404NotFound, exception.Message),
+            RoleAlreadyExistsException => (StatusCodes.Status409Conflict, exception.Message),
+            PermissionNotFoundException => (StatusCodes.Status404NotFound, exception.Message),
+            ClientNotFoundException => (StatusCodes.Status404NotFound, exception.Message),
+            ClientAlreadyExistsException => (StatusCodes.Status409Conflict, exception.Message),
+            ClientInactiveException => (StatusCodes.Status403Forbidden, exception.Message),
+            InvalidClientCredentialsException => (StatusCodes.Status401Unauthorized, exception.Message),
             DomainException => (StatusCodes.Status400BadRequest, exception.Message),
 
             _ => (StatusCodes.Status500InternalServerError, ExceptionMiddlewareConst.InternalServerError)

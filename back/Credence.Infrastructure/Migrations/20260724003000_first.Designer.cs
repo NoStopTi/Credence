@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Credence.Infrastructure.back.Credence.Infrastructure.Migrations
+namespace Credence.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
     [Migration("20260724003000_first")]

@@ -1,4 +1,3 @@
-using Credence.Application.SharedContext.Configurations;
 using Credence.Application.SharedContext.DomainEvents;
 using Credence.Application.SharedContext.Repositories.Abstractions;
 using Credence.Application.UserContext.Repositories.Abstractions;
@@ -18,21 +17,13 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // var connectionString = configuration.GetConnectionString("DefaultConnection")
-        //     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-        var dev = Environment.GetEnvironmentVariable("dev-credence-cs") ?? string.Empty;
-
-        // var connectionString = AppSettings.ConnectionStringValue;
-        var connectionString = dev;
+        var connectionString = ResolveConnectionString();
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
                 mysql => mysql.MigrationsAssembly("Credence.Infrastructure")));
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
-
-
-
         services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -49,4 +40,17 @@ public static class DependencyInjection
 
         return services;
     }
+
+    /// <summary>
+    /// Mesma ordem de prioridade usada por <c>DesignTimeDbContextFactory</c> (prod > dev > homo),
+    /// para que "dotnet ef" e o runtime real resolvam a mesma connection string em cada ambiente.
+    /// Antes desta correção, este método lia apenas "dev-credence-cs" — em homologação/produção
+    /// o app subia com uma connection string vazia e falhava no primeiro acesso ao banco.
+    /// </summary>
+    private static string ResolveConnectionString() =>
+        Environment.GetEnvironmentVariable("prod-credence-cs")
+        ?? Environment.GetEnvironmentVariable("dev-credence-cs")
+        ?? Environment.GetEnvironmentVariable("homo-credence-cs")
+        ?? throw new InvalidOperationException(
+            "Connection strings are not configured in the environment variables (prod-credence-cs / dev-credence-cs / homo-credence-cs).");
 }

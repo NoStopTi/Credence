@@ -1,4 +1,5 @@
 using Credence.Domain.UserContext.Entities;
+using Credence.Infrastructure.UserContext.Data;
 using Credence.Infrastructure.UserContext.Data.Constants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -28,6 +29,8 @@ public sealed class RoleMap : IEntityTypeConfiguration<Role>
             .HasDatabaseName(RoleMapConst.Constraints.NameIndex)
             .IsUnique();
 
+        builder.HasData(RoleSeed.AdministratorRole);
+
         builder.HasMany(x => x.Permissions)
             .WithMany()
             .UsingEntity<Dictionary<string, object>>(
@@ -38,6 +41,7 @@ public sealed class RoleMap : IEntityTypeConfiguration<Role>
                 {
                     j.HasKey(PermissionMapConst.RolePermissions.RoleIdColumn, PermissionMapConst.RolePermissions.PermissionIdColumn);
                     j.ToTable(PermissionMapConst.RolePermissions.TableName);
+                    j.HasData(RoleSeed.AdministratorRolePermissions);
                 });
 
         builder.Navigation(x => x.Permissions).UsePropertyAccessMode(PropertyAccessMode.Field);

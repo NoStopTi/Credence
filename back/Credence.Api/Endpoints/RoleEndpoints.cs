@@ -1,3 +1,4 @@
+using Credence.Api.Authorization;
 using Credence.Application.SharedContext.Mediator;
 using Microsoft.AspNetCore.Mvc;
 using AssignCommand = Credence.Application.UserContext.UseCases.AssignRoleToUser.Command;
@@ -12,13 +13,13 @@ public static class RoleEndpoints
     {
         var roles = app.MapGroup(RoleEndpointConst.Routes.Group)
             .WithTags(RoleEndpointConst.Tags.Roles)
-            .RequireAuthorization();
+            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
 
         roles.MapPost(string.Empty, HandleCreateRole);
 
         var userRoles = app.MapGroup(RoleEndpointConst.Routes.UserRolesGroup)
             .WithTags(RoleEndpointConst.Tags.Roles)
-            .RequireAuthorization();
+            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
 
         userRoles.MapPost(RoleEndpointConst.Routes.UserRoleItem, HandleAssignRole);
         userRoles.MapDelete(RoleEndpointConst.Routes.UserRoleItem, HandleRemoveRole);

@@ -21,7 +21,8 @@ public static class PermissionSeed
         modelBuilder.Entity<Permission>().HasData(seedData);
     }
 
-    private static Guid DeterministicId(string code)
+    /// <summary>Público para que <see cref="RoleSeed"/> referencie os mesmos IDs de permissão nos vínculos role_permissions.</summary>
+    public static Guid DeterministicId(string code)
     {
         var hash = MD5.HashData(Encoding.UTF8.GetBytes($"permission:{code}"));
         return new Guid(hash);

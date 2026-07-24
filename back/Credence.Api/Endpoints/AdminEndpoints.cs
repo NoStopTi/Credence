@@ -1,3 +1,4 @@
+using Credence.Api.Authorization;
 using Credence.Application.SharedContext.Mediator;
 using Microsoft.AspNetCore.Mvc;
 using LockCommand = Credence.Application.UserContext.UseCases.LockUser.Command;
@@ -11,7 +12,7 @@ public static class AdminEndpoints
     {
         var group = app.MapGroup(AdminEndpointConst.Routes.Group)
             .WithTags(AdminEndpointConst.Tags.Admin)
-            .RequireAuthorization();
+            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
 
         group.MapPost(AdminEndpointConst.Routes.Lock, HandleLock);
         group.MapPost(AdminEndpointConst.Routes.Unlock, HandleUnlock);

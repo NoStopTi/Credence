@@ -1,3 +1,4 @@
+using Credence.Api.Authorization;
 using Credence.Application.SharedContext.Mediator;
 using Microsoft.AspNetCore.Mvc;
 using CreateClientCommand = Credence.Application.UserContext.UseCases.CreateClient.Command;
@@ -10,7 +11,7 @@ public static class ClientEndpoints
     {
         var clients = app.MapGroup(ClientEndpointConst.Routes.Group)
             .WithTags(ClientEndpointConst.Tags.Clients)
-            .RequireAuthorization();
+            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
 
         clients.MapPost(string.Empty, HandleCreateClient);
     }
