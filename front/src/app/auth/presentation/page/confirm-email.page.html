@@ -1,0 +1,19 @@
+<app-auth-card title="Confirmação de e-mail">
+  @if (confirmation.isLoading()) {
+    <p class="text-sm text-text-muted">Confirmando seu e-mail...</p>
+  } @else if (confirmation.hasValue()) {
+    <div class="rounded-lg border border-success/30 bg-success/10 p-4 text-sm text-text">
+      E-mail confirmado com sucesso. Você já pode fazer login.
+    </div>
+  } @else {
+    <p class="rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-error" role="alert">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  <span footer>
+    <a routerLink="/auth/login" class="font-medium text-primary hover:text-primary-hover"
+      >Ir para o login</a
+    >
+  </span>
+</app-auth-card>

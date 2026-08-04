@@ -1,0 +1,47 @@
+<app-auth-card
+  title="Verificação em duas etapas"
+  subtitle="Digite o código de 6 dígitos do seu aplicativo autenticador."
+>
+  @if (missingSession) {
+    <p class="rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-error" role="alert">
+      Sessão de verificação não encontrada. Faça login novamente.
+    </p>
+  } @else {
+    <form class="space-y-5" (submit)="$event.preventDefault(); onSubmit()">
+      <div>
+        <label for="code" class="mb-1 block text-sm font-medium text-text">Código</label>
+        <input
+          id="code"
+          type="text"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          [formField]="verifyForm.code"
+          class="w-full rounded-lg border border-border px-3 py-2 text-center text-lg tracking-[0.5em] text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+        />
+        @if (verifyForm.code().touched() && verifyForm.code().invalid()) {
+          <p class="mt-1 text-sm text-error">{{ verifyForm.code().errors()[0]?.message }}</p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="isSubmitting()"
+        class="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ isSubmitting() ? 'Verificando...' : 'Verificar' }}
+      </button>
+    </form>
+  }
+
+  <span footer>
+    <a routerLink="/auth/login" class="font-medium text-primary hover:text-primary-hover"
+      >Voltar para o login</a
+    >
+  </span>
+</app-auth-card>

@@ -1,0 +1,134 @@
+<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+  <h1 class="text-3xl font-semibold text-text">Segurança da conta</h1>
+  <p class="mt-2 text-text-muted">
+    Gerencie a verificação em duas etapas (2FA) por aplicativo autenticador (Google
+    Authenticator, Authy, 1Password, etc.).
+  </p>
+  <p class="mt-2 text-xs text-text-muted">
+    A API ainda não expõe se o 2FA já está ativo nesta conta — se ele já estiver ativado, a
+    ativação abaixo retornará um aviso; se não estiver, a desativação retornará um aviso
+    equivalente.
+  </p>
+
+  <section class="mt-8 rounded-2xl border border-border bg-bg p-6 shadow-sm">
+    <h2 class="text-lg font-semibold text-text">Ativar verificação em duas etapas</h2>
+
+    @if (activationConfirmed()) {
+      <div class="mt-4 rounded-lg border border-success/30 bg-success/10 p-4 text-sm text-text">
+        Autenticação de dois fatores ativada com sucesso.
+      </div>
+    } @else if (setup()) {
+      <div class="mt-4 space-y-4">
+        <p class="text-sm text-text-muted">
+          Escaneie o QR code com seu aplicativo autenticador ou informe a chave manualmente.
+        </p>
+        @if (qrCode.isLoading()) {
+          <p class="text-sm text-text-muted">Gerando QR code...</p>
+        } @else if (qrCode.hasValue() && qrCode.value()) {
+          <img
+            [src]="qrCode.value()"
+            width="180"
+            height="180"
+            alt="QR code para configurar a autenticação em duas etapas"
+            class="rounded-lg border border-border"
+          />
+        }
+        <p class="break-all rounded-lg bg-bg-subtle p-3 font-mono text-xs text-text">
+          {{ setup()?.secret }}
+        </p>
+
+        <form class="space-y-4" (submit)="$event.preventDefault(); onConfirm()">
+          <div>
+            <label for="confirmCode" class="mb-1 block text-sm font-medium text-text"
+              >Código do aplicativo</label
+            >
+            <input
+              id="confirmCode"
+              type="text"
+              inputmode="numeric"
+              [formField]="confirmForm.code"
+              class="w-48 rounded-lg border border-border px-3 py-2 text-center text-lg tracking-[0.5em] text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+            @if (confirmForm.code().touched() && confirmForm.code().invalid()) {
+              <p class="mt-1 text-sm text-error">{{ confirmForm.code().errors()[0]?.message }}</p>
+            }
+          </div>
+
+          @if (setupError()) {
+            <p class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
+              {{ setupError() }}
+            </p>
+          }
+
+          <button
+            type="submit"
+            [disabled]="isConfirming()"
+            class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {{ isConfirming() ? 'Confirmando...' : 'Confirmar ativação' }}
+          </button>
+        </form>
+      </div>
+    } @else {
+      @if (setupError()) {
+        <p
+          class="mt-4 rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error"
+          role="alert"
+        >
+          {{ setupError() }}
+        </p>
+      }
+      <button
+        type="button"
+        [disabled]="isStartingSetup()"
+        (click)="startSetup()"
+        class="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ isStartingSetup() ? 'Iniciando...' : 'Iniciar ativação' }}
+      </button>
+    }
+  </section>
+
+  <section class="mt-6 rounded-2xl border border-border bg-bg p-6 shadow-sm">
+    <h2 class="text-lg font-semibold text-text">Desativar verificação em duas etapas</h2>
+    <p class="mt-2 text-sm text-text-muted">
+      Informe o código atual do seu aplicativo autenticador para desativar o 2FA.
+    </p>
+
+    @if (disableSuccess()) {
+      <div class="mt-4 rounded-lg border border-success/30 bg-success/10 p-4 text-sm text-text">
+        Autenticação de dois fatores desativada com sucesso.
+      </div>
+    } @else {
+      <form class="mt-4 space-y-4" (submit)="$event.preventDefault(); onDisable()">
+        <div>
+          <label for="disableCode" class="mb-1 block text-sm font-medium text-text">Código</label>
+          <input
+            id="disableCode"
+            type="text"
+            inputmode="numeric"
+            [formField]="disableForm.code"
+            class="w-48 rounded-lg border border-border px-3 py-2 text-center text-lg tracking-[0.5em] text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          />
+          @if (disableForm.code().touched() && disableForm.code().invalid()) {
+            <p class="mt-1 text-sm text-error">{{ disableForm.code().errors()[0]?.message }}</p>
+          }
+        </div>
+
+        @if (disableError()) {
+          <p class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
+            {{ disableError() }}
+          </p>
+        }
+
+        <button
+          type="submit"
+          [disabled]="isDisabling()"
+          class="rounded-lg border border-error px-4 py-2 text-sm font-medium text-error hover:bg-error/10 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {{ isDisabling() ? 'Desativando...' : 'Desativar 2FA' }}
+        </button>
+      </form>
+    }
+  </section>
+</div>

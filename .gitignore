@@ -1,0 +1,9 @@
+# Local Claude Code tool permissions (machine-specific, not shared)
+.claude/settings.local.json
+
+# Stray build artifacts that can end up at the repo root
+obj/
+bin/
+
+# Backup created while restructuring back/ into this monorepo (safe to delete once confirmed)
+back/.git.backup-before-restructure/

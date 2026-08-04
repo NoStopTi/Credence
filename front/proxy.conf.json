@@ -1,0 +1,11 @@
+{
+  "/v1": {
+    "target": "http://localhost:5240",
+    "secure": false,
+    "logLevel": "debug"
+  },
+  "/health": {
+    "target": "http://localhost:5240",
+    "secure": false
+  }
+}
