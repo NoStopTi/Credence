@@ -246,11 +246,31 @@ criar um client com `identity.admin` ou qualquer permissão fora dessa lista fec
 Código do lado `Conductor.Ws`: `Conductor.Shared/Workers/Auth/MachineProvisioningService.cs`
 (ver `D:\Projects\conductor\docs\AUTHENTICATION.md`).
 
+A URL da Credence.Api (`AccessTokenConst.CredenceBaseUrl`) **não é compilada no binário** —
+é lida de `C:\Users\Public\nsti_settings\settings\CredenceSettings.json`
+(`{ "CredenceBaseUrl": "http://host:porta/" }`) a cada renovação de token, com um valor padrão
+como fallback se o arquivo não existir. Trocar de ambiente (docker local → VM de homologação →
+produção) é só editar esse arquivo e reiniciar o serviço, sem recompilar o MSI.
+
 ## Segurança
 
-- `SecretKey` em `appsettings.json` é um placeholder — em produção precisa vir de variável de
-  ambiente/secret manager, e ser **idêntica** nos dois lados (Credence emissor / CustomerEmployeeAC
-  validador).
+- `SecretKey` em `appsettings.json` é um placeholder **curto de propósito** (`"CHANGE_ME"`, menos
+  de 32 caracteres) — em produção precisa vir de variável de ambiente/secret manager, e ser
+  **idêntica** nos dois lados (Credence emissor / CustomerEmployeeAC validador).
+  `DependencyInjection.ValidateJwtSecretKey` falha o startup se o valor efetivo tiver menos de 32
+  caracteres, exatamente para forçar essa falha a ser **barulhenta** em vez de silenciosa.
+  ⚠️ Isso não é só teórico: o placeholder já foi, em algum momento, uma string >= 32 caracteres
+  (`"CHANGE_ME_USE_A_STRONG_SECRET_KEY_AT_LEAST_32_CHARS"`), e o container do docker-compose
+  local injetava a variável de ambiente com o nome errado (`jwt-secret-key` em vez de
+  `Authentication__Jwt__SecretKey` — o nome que o binder do .NET realmente procura). Resultado:
+  a validação de tamanho passava, o app subia normal, e ele assinava/validava tokens usando o
+  **placeholder** silenciosamente — nenhum erro, nenhum log, só uma `CustomerEmployeeAC.Api`
+  rejeitando todo token com "signature key was not found" sem pista nenhuma do motivo real. Se
+  esse tipo de sintoma aparecer de novo (tokens da Credence rejeitados por outro serviço mesmo
+  com o mesmo `SecretKey` no `.env`), a primeira coisa a conferir é se o nome da variável de
+  ambiente dentro do container bate **exatamente** com `Authentication__Jwt__SecretKey` — usar
+  `docker exec <container> printenv` não basta para descartar isso, o app pode estar caindo pro
+  placeholder do `appsettings.json` em silêncio.
 - Tokens de client credentials são deliberadamente curtos (15 min) — não há refresh token nesse
   grant; o cliente deve re-autenticar (reenviar `client_id`/`client_secret`) quando o token expira.
 - Senhas de usuário e secrets de `Client` usam o mesmo `BCrypt` (work factor 12).
