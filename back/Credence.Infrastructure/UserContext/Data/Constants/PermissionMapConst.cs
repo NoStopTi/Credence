@@ -2,7 +2,7 @@ namespace Credence.Infrastructure.UserContext.Data.Constants;
 
 public static class PermissionMapConst
 {
-    public const string TableName = "permissions";
+    public const string TableName = "IAM_permissions"; //IAM = Identity and Access Management
 
     public static class Constraints
     {
@@ -30,7 +30,7 @@ public static class PermissionMapConst
 
     public static class RolePermissions
     {
-        public const string TableName = "role_permissions";
+        public const string TableName = "IAM_role_permissions";  //IAM = Identity and Access Management
         public const string RoleIdColumn = "role_id";
         public const string PermissionIdColumn = "permission_id";
     }

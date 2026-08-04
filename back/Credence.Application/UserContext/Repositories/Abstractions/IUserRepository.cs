@@ -11,4 +11,6 @@ public interface IUserRepository
     Task<User?> FindByPasswordResetTokenAsync(string token, CancellationToken cancellationToken = default);
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
     Task AddAsync(User user, CancellationToken cancellationToken = default);
+    Task<(IReadOnlyList<User> Items, int TotalCount)> SearchAsync(
+        string? search, int page, int pageSize, CancellationToken cancellationToken = default);
 }

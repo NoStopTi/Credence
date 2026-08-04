@@ -2,7 +2,7 @@ namespace Credence.Infrastructure.UserContext.Data.Constants;
 
 public static class RoleMapConst
 {
-    public const string TableName = "roles";
+    public const string TableName = "IAM_roles"; //IAM = Identity and Access Management
 
     public static class Constraints
     {
@@ -28,7 +28,7 @@ public static class RoleMapConst
 
     public static class UserRoles
     {
-        public const string TableName = "user_roles";
+        public const string TableName = "IAM_user_roles"; //IAM = Identity and Access Management
         public const string UserIdColumn = "user_id";
         public const string RoleIdColumn = "role_id";
     }

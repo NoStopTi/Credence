@@ -28,4 +28,5 @@ public static class UserExceptionsConst
     public const string ClientAlreadyExists = "Já existe um client cadastrado com este ClientId.";
     public const string InvalidClientCredentials = "ClientId ou client secret inválidos.";
     public const string ClientInactive = "Este client foi revogado.";
+    public const string PermissionNotAllowedForProvisioning = "Uma ou mais permissões solicitadas não podem ser concedidas via autoprovisionamento.";
 }

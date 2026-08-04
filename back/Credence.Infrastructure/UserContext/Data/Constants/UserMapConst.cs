@@ -2,7 +2,7 @@ namespace Credence.Infrastructure.UserContext.Data.Constants;
 
 public static class UserMapConst
 {
-    public const string TableName = "users";
+    public const string TableName = "IAM_users";//IAM = Identity and Access Management
 
     public static class Constraints
     {

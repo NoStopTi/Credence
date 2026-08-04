@@ -11,4 +11,9 @@ public sealed class PermissionRepository(AppDbContext context) : IPermissionRepo
         => await context.Permissions
             .Where(p => codes.Contains(p.Code))
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Permission>> ListAllAsync(CancellationToken cancellationToken = default)
+        => await context.Permissions
+            .OrderBy(p => p.Code)
+            .ToListAsync(cancellationToken);
 }

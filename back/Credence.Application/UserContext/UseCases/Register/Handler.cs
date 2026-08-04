@@ -9,6 +9,7 @@ using Credence.Domain.UserContext.Constants;
 using Credence.Domain.UserContext.Entities;
 using Credence.Domain.UserContext.Exceptions;
 using Credence.Domain.UserContext.ValueObjects;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Credence.Application.UserContext.UseCases.Register;
@@ -19,7 +20,8 @@ public sealed class Handler(
     IEmailService emailService,
     IUnitOfWork unitOfWork,
     IOptions<LoginPolicySettings> loginPolicyOptions,
-    IOptions<EmailConfirmationSettings> emailConfirmationOptions) : ICommandHandler<Command, Response>
+    IOptions<EmailConfirmationSettings> emailConfirmationOptions,
+    ILogger<Handler> logger) : ICommandHandler<Command, Response>
 {
     private readonly LoginPolicySettings _loginPolicy = loginPolicyOptions.Value;
     private readonly EmailConfirmationSettings _emailConfirmation = emailConfirmationOptions.Value;
@@ -43,7 +45,14 @@ public sealed class Handler(
         await userRepository.AddAsync(user, cancellationToken);
         await unitOfWork.CommitAsync();
 
-        await emailService.SendEmailConfirmationAsync(user.Email.Address, user.Name, confirmationToken, cancellationToken);
+        try
+        {
+            await emailService.SendEmailConfirmationAsync(user.Email.Address, user.Name, confirmationToken, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to send confirmation email to {Email} for user {UserId}", user.Email.Address, user.Id);
+        }
 
         return Result.Success(new Response(user.Id, user.Email.Address, user.Name));
     }

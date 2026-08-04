@@ -19,12 +19,16 @@ public static class DependencyInjection
     {
         var connectionString = ResolveConnectionString();
 
+        // DebugConnectionString();
+
         services.AddDbContext<AppDbContext>(options =>
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
                 mysql => mysql.MigrationsAssembly("Credence.Infrastructure")));
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
+
+        ValidateJwtSecretKey(configuration);
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
@@ -53,4 +57,30 @@ public static class DependencyInjection
         ?? Environment.GetEnvironmentVariable("homo-credence-cs")
         ?? throw new InvalidOperationException(
             "Connection strings are not configured in the environment variables (prod-credence-cs / dev-credence-cs / homo-credence-cs).");
+
+    /// <summary>
+    /// "configuration" já mescla appsettings.json com variáveis de ambiente (inclusive as
+    /// carregadas de back/.env pelo DotNetEnv) — não há necessidade de ler o .env de novo aqui,
+    /// só de falhar cedo e com uma mensagem clara caso o segredo não exista em nenhuma das fontes.
+    /// Sem isso, um SecretKey vazio só quebra (com erro críptico) no primeiro login/2FA.
+    /// </summary>
+    private static void ValidateJwtSecretKey(IConfiguration configuration)
+    {
+        var secretKey = configuration[$"{JwtSettings.SectionName}:{nameof(JwtSettings.SecretKey)}"];
+        if (string.IsNullOrWhiteSpace(secretKey) || secretKey.Length < 32)
+            throw new InvalidOperationException(
+                "Authentication:Jwt:SecretKey não configurado (mínimo 32 caracteres). " +
+                "Defina Authentication__Jwt__SecretKey em back/.env (ou como variável de ambiente real em homologação/produção).");
+    }
+
+
+    // private static void DebugConnectionString()
+    // {
+    //     var result = Environment.GetEnvironmentVariable("prod-credence-cs");
+    //     var result1 = Environment.GetEnvironmentVariable("dev-credence-cs");
+    //     var result2 = Environment.GetEnvironmentVariable("homo-credence-cs");
+
+
+    //     var f = "";
+    // }
 }

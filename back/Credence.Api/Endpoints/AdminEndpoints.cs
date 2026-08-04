@@ -1,6 +1,7 @@
 using Credence.Api.Authorization;
 using Credence.Application.SharedContext.Mediator;
 using Microsoft.AspNetCore.Mvc;
+using ListUsersQuery = Credence.Application.UserContext.UseCases.ListUsers.Query;
 using LockCommand = Credence.Application.UserContext.UseCases.LockUser.Command;
 using UnlockCommand = Credence.Application.UserContext.UseCases.UnlockUser.Command;
 
@@ -14,8 +15,16 @@ public static class AdminEndpoints
             .WithTags(AdminEndpointConst.Tags.Admin)
             .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
 
+        group.MapGet(AdminEndpointConst.Routes.List, HandleList);
         group.MapPost(AdminEndpointConst.Routes.Lock, HandleLock);
         group.MapPost(AdminEndpointConst.Routes.Unlock, HandleUnlock);
+    }
+
+    private static async Task<IResult> HandleList(
+        string? search, int page, int pageSize, ISender sender, CancellationToken ct)
+    {
+        var result = await sender.Send(new ListUsersQuery(search, page == 0 ? 1 : page, pageSize == 0 ? 20 : pageSize), ct);
+        return Results.Ok(result.Value);
     }
 
     private static async Task<IResult> HandleLock(

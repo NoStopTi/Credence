@@ -4,9 +4,7 @@ namespace Credence.Application.SharedContext.Mediator;
 
 public sealed class Mediator(IServiceProvider serviceProvider) : ISender
 {
-    public async Task<TResponse> Send<TResponse>(
-        IRequest<TResponse> request,
-        CancellationToken cancellationToken = default)
+    public async Task<TResponse> Send<TResponse>(IRequest<TResponse> request, CancellationToken cancellationToken = default)
     {
         var requestType = request.GetType();
         var handlerType = typeof(IRequestHandler<,>).MakeGenericType(requestType, typeof(TResponse));

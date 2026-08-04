@@ -5,13 +5,15 @@ using Credence.Application.UserContext.Repositories.Abstractions;
 using Credence.Application.UserContext.Services.Abstractions;
 using Credence.Domain.UserContext.Constants;
 using Credence.Domain.UserContext.Exceptions;
+using Microsoft.Extensions.Logging;
 
 namespace Credence.Application.UserContext.UseCases.ConfirmEmail;
 
 public sealed class Handler(
     IUserRepository userRepository,
     IEmailService emailService,
-    IUnitOfWork unitOfWork) : ICommandHandler<Command>
+    IUnitOfWork unitOfWork,
+    ILogger<Handler> logger) : ICommandHandler<Command>
 {
     public async Task<Result> Handle(Command request, CancellationToken cancellationToken)
     {
@@ -21,7 +23,14 @@ public sealed class Handler(
         user.ConfirmEmail(request.Token);
         await unitOfWork.CommitAsync();
 
-        await emailService.SendWelcomeAsync(user.Email.Address, user.Name, cancellationToken);
+        try
+        {
+            await emailService.SendWelcomeAsync(user.Email.Address, user.Name, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to send welcome email to {Email} for user {UserId}", user.Email.Address, user.Id);
+        }
 
         return Result.Success();
     }

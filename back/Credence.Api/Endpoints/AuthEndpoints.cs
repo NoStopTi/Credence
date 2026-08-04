@@ -35,8 +35,7 @@ public static class AuthEndpoints
         twoFactor.MapDelete(AuthEndpointConst.Routes.TwoFactorDisable, HandleDisable).RequireAuthorization();
     }
 
-    private static async Task<IResult> HandleRegister(
-        [FromBody] RegisterCommand command, ISender sender, CancellationToken ct)
+    private static async Task<IResult> HandleRegister([FromBody] RegisterCommand command, ISender sender, CancellationToken ct)
     {
         var result = await sender.Send(command, ct);
         return Results.Created($"{AuthEndpointConst.Routes.UserLocation}{result.Value.UserId}", result.Value);

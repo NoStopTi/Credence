@@ -15,29 +15,37 @@ ecossistema (hoje: `CustomerEmployeeAC.Api`, num repositório separado).
 
 ## Configuração obrigatória
 
-### Connection string (variáveis de ambiente, não `appsettings.json`)
+### Segredos locais via `back/.env`
+
+Nenhum segredo vive em `appsettings.json` — o `Credence.Api` carrega `back/.env`
+automaticamente na inicialização (via `DotNetEnv`, tanto em `Program.cs` quanto em
+`DesignTimeDbContextFactory`), então basta copiar o modelo e preencher:
+
+```powershell
+cp back/.env.example back/.env
+# editar back/.env com os valores reais
+```
+
+`back/.env` está no `.gitignore` — nunca é versionado. `back/.env.example` documenta as
+chaves esperadas e pode ser versionado com segurança.
+
+### Connection string
 
 A connection string do MySQL **não** vem de `appsettings.json` — vem de uma variável de
 ambiente, escolhida por prioridade `prod-credence-cs` > `dev-credence-cs` > `homo-credence-cs`
 (a primeira definida vence). Sem nenhuma delas definida, a aplicação falha ao iniciar.
+Em desenvolvimento local, defina `dev-credence-cs` em `back/.env`.
 
-```powershell
-$env:dev-credence-cs = "Server=localhost;Port=3306;Database=credence;User=root;Password=your_password;"
-```
-
-O bloco `ConnectionStrings:DefaultConnection` em `appsettings.json` é só um exemplo de formato —
-não é lido pelo código.
+Em homologação/produção (fora do fluxo de `.env`), a variável correspondente é definida
+diretamente no ambiente (ex.: `docker-compose-homo.yaml`).
 
 ### JWT, e-mail e demais segredos
 
-`Authentication:Jwt:SecretKey` e as credenciais SMTP em `appsettings.json` são placeholders.
-Em homologação/produção, sobrescreva via variáveis de ambiente usando a sintaxe padrão do
-ASP.NET Core (`__` separa níveis), nunca editando o `appsettings.json` versionado:
-
-```powershell
-$env:Authentication__Jwt__SecretKey = "<segredo forte, >= 32 caracteres>"
-$env:Email__Password = "<senha SMTP real>"
-```
+`Authentication:Jwt:SecretKey` e as credenciais SMTP em `appsettings.json` ficam em branco de
+propósito. Em desenvolvimento, preencha `Authentication__Jwt__SecretKey` e `Email__*` em
+`back/.env` (sintaxe padrão do ASP.NET Core, `__` separa níveis). Em homologação/produção,
+defina-as como variáveis de ambiente reais no ambiente de deploy — nunca editando o
+`appsettings.json` versionado.
 
 ### CORS
 

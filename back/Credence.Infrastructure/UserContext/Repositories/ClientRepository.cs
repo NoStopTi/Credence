@@ -12,9 +12,20 @@ public sealed class ClientRepository(AppDbContext context) : IClientRepository
             .Include(c => c.Permissions)
             .FirstOrDefaultAsync(c => c.ClientId == clientId, cancellationToken);
 
+    public async Task<Client?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default)
+        => await context.Clients
+            .Include(c => c.Permissions)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
     public async Task<bool> ExistsByClientIdAsync(string clientId, CancellationToken cancellationToken = default)
         => await context.Clients.AnyAsync(c => c.ClientId == clientId, cancellationToken);
 
     public async Task AddAsync(Client client, CancellationToken cancellationToken = default)
         => await context.Clients.AddAsync(client, cancellationToken);
+
+    public async Task<IReadOnlyList<Client>> ListAllAsync(CancellationToken cancellationToken = default)
+        => await context.Clients
+            .Include(c => c.Permissions)
+            .OrderBy(c => c.Name)
+            .ToListAsync(cancellationToken);
 }

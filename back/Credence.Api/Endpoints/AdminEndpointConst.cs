@@ -5,6 +5,7 @@ public static class AdminEndpointConst
     public static class Routes
     {
         public const string Group = "/v1/admin/users";
+        public const string List = "";
         public const string Lock = "/{id:guid}/lock";
         public const string Unlock = "/{id:guid}/unlock";
     }

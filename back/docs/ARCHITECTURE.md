@@ -87,6 +87,8 @@ para usuário humano e para máquina.
 | `emails.send` | Enviar e-mail | Frontend |
 | `aggregate_apps.manage` | CRUD de aplicativos agregados | Frontend |
 | `aggregate_apps.read` | Consultar aplicativos agregados | Conductor.Ws |
+| `identity.admin` | Superusuário do Credence (usuários, papéis, clients) | Frontend |
+| `clients.provision` | Autoprovisionar clients de agente de máquina | Instalador do Conductor.Ws |
 
 > ⚠️ Este catálogo é **duplicado manualmente** em
 > `CustomerEmployeeAC.Api/Configurations/Constants/PermissionsConst.cs` — não existe pacote de
@@ -110,16 +112,26 @@ para usuário humano e para máquina.
 | DELETE | `/v1/auth/two-factor/disable` | usuário autenticado | desativa 2FA |
 | POST | `/v1/admin/users/{id}/lock` | `identity.admin` | bloqueia usuário |
 | POST | `/v1/admin/users/{id}/unlock` | `identity.admin` | desbloqueia usuário |
+| GET | `/v1/admin/users` | `identity.admin` | lista/busca usuários (paginado) |
 | POST | `/v1/admin/roles` | `identity.admin` | cria role + concede permissões |
+| GET | `/v1/admin/roles` | `identity.admin` | lista roles |
 | POST | `/v1/admin/users/{userId}/roles/{roleId}` | `identity.admin` | atribui role a usuário |
 | DELETE | `/v1/admin/users/{userId}/roles/{roleId}` | `identity.admin` | remove role de usuário |
+| GET | `/v1/admin/clients` | `identity.admin` | lista clients (sem o secret) |
 | POST | `/v1/admin/clients` | `identity.admin` | cria client + retorna secret (uma única vez) |
+| POST | `/v1/admin/clients/{id}/revoke` | `identity.admin` | revoga client |
+| POST | `/v1/admin/clients/{id}/reactivate` | `identity.admin` | reativa client revogado |
+| GET | `/v1/admin/permissions` | `identity.admin` | lista o catálogo de permissões |
+| POST | `/v1/provisioning/clients` | `clients.provision` | autoprovisiona um client de agente de máquina |
 
-Esses 6 endpoints exigem a policy `IdentityAdmin` (`Credence.Api/Authorization/AuthorizationPolicyConst.cs`),
+Os endpoints sob `/v1/admin` exigem a policy `IdentityAdmin` (`Credence.Api/Authorization/AuthorizationPolicyConst.cs`),
 que checa a claim `permission = identity.admin` no token. Antes desta correção, eles usavam
 apenas `.RequireAuthorization()` genérico — qualquer usuário autenticado podia criar roles,
 criar clients ou bloquear/desbloquear outros usuários. Ver runbook de bootstrap abaixo para
 conceder essa permissão ao primeiro administrador.
+
+`POST /v1/provisioning/clients` exige a policy separada `ClientsProvision` (`permission =
+clients.provision`), não `IdentityAdmin` — ver "Runbook: autoprovisionamento" abaixo.
 
 ## Runbook: bootstrap do primeiro administrador
 
@@ -145,7 +157,7 @@ diretamente no banco:
 Depois disso, esse usuário pode usar `POST /v1/admin/roles` para criar papéis mais restritos
 para os demais administradores, sem precisar repetir este passo manual.
 
-## Runbook: provisionar uma máquina nova para o `Conductor.Ws`
+## Runbook: provisionar uma máquina nova para o `Conductor.Ws` (manual)
 
 1. Chamar `POST /v1/admin/clients` (com um usuário autenticado):
 
@@ -178,9 +190,61 @@ para os demais administradores, sem precisar repetir este passo manual.
 4. Reiniciar o `ConductorService` — o `AccessTokenProvider` lê o arquivo na primeira chamada e
    cacheia o token em memória.
 
-Se o `Client` precisar ser revogado (máquina desativada ou credencial comprometida), **não
-existe hoje um endpoint de revogação exposto** — `Client.Revoke()` já existe no domínio, falta
-expor via um endpoint administrativo. Fica como próximo passo.
+Para revogar (máquina desativada ou credencial comprometida): `POST /v1/admin/clients/{id}/revoke`
+(também exige `identity.admin`). `POST /v1/admin/clients/{id}/reactivate` desfaz.
+
+## Runbook: autoprovisionamento (`Conductor.Ws` se autorregistra sem credencial humana)
+
+Alternativa ao runbook manual acima: em vez de um admin criar um `Client` por máquina à mão,
+o instalador do `Conductor.Ws` usa um **Client de provisionamento compartilhado** (mesmo
+`clientId`/`clientSecret` embutido em todas as instalações) que só tem a permissão
+`clients.provision`, para criar o `Client` definitivo da máquina sozinho.
+
+Isso existe porque colocar a senha de um usuário `identity.admin` real num instalador
+desatendido tem dois problemas: quebra se a conta tiver 2FA, e qualquer máquina provisionada
+passaria a "conhecer" a senha de um superusuário — um raio de exposição desproporcional ao
+risco de vazar o secret de um único client de máquina.
+
+**Passo único de bootstrap (uma vez, feito por um admin):**
+
+Criar o client de provisionamento compartilhado via `POST /v1/admin/clients`
+(a mesma tela "Criar client" do frontend já lista `clients.provision` como opção de permissão):
+
+```json
+{ "name": "conductor-provisioning", "permissionCodes": ["clients.provision"] }
+```
+
+Guardar o `clientId`/`clientSecret` retornado — esse par vai embutido no instalador/pacote do
+Conductor.Ws (ex.: `ProvisioningCredentials.json`), não no `ClientCredentials.json` final da
+máquina.
+
+**Fluxo automático, a cada instalação nova:**
+
+1. No primeiro start, `Conductor.Ws` verifica se `ClientCredentials.json` já existe. Se sim, pula
+   direto para o fluxo normal (`AccessTokenProvider`).
+2. Se não existe: lê `ProvisioningCredentials.json` (credencial de provisionamento compartilhada).
+3. `POST /v1/auth/token` com essas credenciais (`grantType: client_credentials`) → token com a
+   claim `permission = clients.provision`.
+4. `POST /v1/provisioning/clients` com esse token, pedindo só as permissões da lista fechada
+   `PermissionsConst.ProvisionableByMachine` (`machines.heartbeat`, `machines.report`,
+   `employees.check_status`, `aggregate_apps.read`):
+
+   ```json
+   {
+     "name": "conductor-<uuid-da-maquina>",
+     "permissionCodes": ["machines.heartbeat", "employees.check_status", "aggregate_apps.read", "machines.report"]
+   }
+   ```
+
+5. Grava a resposta (`clientId`/`clientSecret` **desse** client, exclusivo da máquina) em
+   `ClientCredentials.json` e segue o fluxo normal a partir daí.
+
+O endpoint `/v1/provisioning/clients` valida no servidor que `permissionCodes` é subconjunto de
+`ProvisionableByMachine` — mesmo que o secret de provisionamento vaze, quem o tiver não consegue
+criar um client com `identity.admin` ou qualquer permissão fora dessa lista fechada.
+
+Código do lado `Conductor.Ws`: `Conductor.Shared/Workers/Auth/MachineProvisioningService.cs`
+(ver `D:\Projects\conductor\docs\AUTHENTICATION.md`).
 
 ## Segurança
 

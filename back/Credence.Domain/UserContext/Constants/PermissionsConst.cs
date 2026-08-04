@@ -60,6 +60,32 @@ public static class PermissionsConst
         public const string Admin = "identity.admin";
     }
 
+    /// <summary>
+    /// Escopo de autoprovisionamento de máquina: permite que um agente (ex.: instalador do
+    /// Conductor.Ws) crie seu próprio Client sem precisar de credencial humana, mas só com
+    /// permissões da lista <see cref="ProvisionableByMachine"/> — nunca identity.admin nem
+    /// qualquer outra fora dessa lista. Ver docs/ARCHITECTURE.md.
+    /// </summary>
+    public static class Clients
+    {
+        public const string Provision = "clients.provision";
+    }
+
+    /// <summary>
+    /// Únicos códigos que um Client com <see cref="Clients.Provision"/> pode conceder a um
+    /// Client recém-provisionado. Mantém o raio de dano limitado mesmo que o secret de
+    /// provisionamento (compartilhado entre instalações) vaze — quem o possui só consegue
+    /// criar clients "de agente de máquina", nunca escalar para identity.admin ou permissões
+    /// administrativas do frontend.
+    /// </summary>
+    public static IReadOnlyList<string> ProvisionableByMachine { get; } =
+    [
+        Machines.Heartbeat,
+        Machines.Report,
+        Employees.CheckStatus,
+        AggregateApps.Read,
+    ];
+
     public static IReadOnlyList<(string Code, string Description)> All { get; } =
     [
         (Employees.View, "Visualizar funcionários"),
@@ -80,5 +106,6 @@ public static class PermissionsConst
         (AggregateApps.Manage, "Gerenciar aplicativos agregados"),
         (AggregateApps.Read, "Consultar aplicativos agregados (uso por agente de máquina)"),
         (Identity.Admin, "Administrar usuários, papéis e clients (superusuário do Credence)"),
+        (Clients.Provision, "Autoprovisionar clients de agente de máquina (uso pelo instalador do Conductor.Ws)"),
     ];
 }

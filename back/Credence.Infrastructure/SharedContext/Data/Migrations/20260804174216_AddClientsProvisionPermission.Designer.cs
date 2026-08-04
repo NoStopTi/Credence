@@ -4,16 +4,19 @@ using Credence.Infrastructure.SharedContext.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Credence.Infrastructure.Migrations
+namespace Credence.Infrastructure.SharedContext.Data.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    partial class AppDbContextModelSnapshot : ModelSnapshot
+    [Migration("20260804174216_AddClientsProvisionPermission")]
+    partial class AddClientsProvisionPermission
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -63,7 +66,7 @@ namespace Credence.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_clients_client_id");
 
-                    b.ToTable("clients", (string)null);
+                    b.ToTable("IAM_clients", (string)null);
                 });
 
             modelBuilder.Entity("Credence.Domain.UserContext.Entities.Permission", b =>
@@ -91,7 +94,7 @@ namespace Credence.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_permissions_code");
 
-                    b.ToTable("permissions", (string)null);
+                    b.ToTable("IAM_permissions", (string)null);
 
                     b.HasData(
                         new
@@ -201,6 +204,12 @@ namespace Credence.Infrastructure.Migrations
                             Id = new Guid("db0f9fae-09f8-6465-78ce-f7e6775b1030"),
                             Code = "identity.admin",
                             Description = "Administrar usuários, papéis e clients (superusuário do Credence)"
+                        },
+                        new
+                        {
+                            Id = new Guid("d0222f99-66fc-6769-8e49-7bd2beb44beb"),
+                            Code = "clients.provision",
+                            Description = "Autoprovisionar clients de agente de máquina (uso pelo instalador do Conductor.Ws)"
                         });
                 });
 
@@ -223,7 +232,7 @@ namespace Credence.Infrastructure.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_roles_name");
 
-                    b.ToTable("roles", (string)null);
+                    b.ToTable("IAM_roles", (string)null);
 
                     b.HasData(
                         new
@@ -344,10 +353,10 @@ namespace Credence.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("PK_users");
 
-                    b.ToTable("users", (string)null);
+                    b.ToTable("IAM_users", (string)null);
                 });
 
-            modelBuilder.Entity("client_permissions", b =>
+            modelBuilder.Entity("IAM_client_permissions", b =>
                 {
                     b.Property<Guid>("client_row_id")
                         .HasColumnType("char(36)");
@@ -359,10 +368,10 @@ namespace Credence.Infrastructure.Migrations
 
                     b.HasIndex("permission_id");
 
-                    b.ToTable("client_permissions", (string)null);
+                    b.ToTable("IAM_client_permissions", (string)null);
                 });
 
-            modelBuilder.Entity("role_permissions", b =>
+            modelBuilder.Entity("IAM_role_permissions", b =>
                 {
                     b.Property<Guid>("role_id")
                         .HasColumnType("char(36)");
@@ -374,30 +383,107 @@ namespace Credence.Infrastructure.Migrations
 
                     b.HasIndex("permission_id");
 
-                    b.ToTable("role_permissions", (string)null);
+                    b.ToTable("IAM_role_permissions", (string)null);
 
                     b.HasData(
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("ea2a5b1a-3bad-7dc0-4bda-e9d8f6861f18") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("bb6c972a-c157-a055-7a4d-b4f4a0663633") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("501ababb-3688-7a93-2e94-b99bd70116a3") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("dd438917-22ca-9cd3-7629-d53a72fbf635") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("5eb1a5ce-fcf3-bedb-4b14-40e2a2876470") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("de043e38-fb24-b24f-d8af-00cefe86444d") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("48705c50-ad70-3241-2bad-515a8cf19e70") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("31372376-46ed-433c-a2d4-1b5b493c2b4b") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("6bf642d5-c001-6c25-9eff-9fa4e90dbbb5") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("2cbc48b9-2424-27a2-31c7-923808075a27") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("cdca08a7-7c1a-e0d0-4788-e8bd556e2254") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("5503a71e-6d4e-3b58-b07b-ec6c50f5ce8e") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("3dc9f0ad-cbab-a422-1390-e2dc6c5e0429") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("40398ee9-8189-e03d-434c-c0de0efcdb33") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("2307050c-4f67-c25b-6eab-6184c11b5f79") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("3f48952a-c012-0bce-fef6-210e8a183fb9") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("8f8a4991-88e8-a734-9ad3-2a67fc04c401") },
-                        new { role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"), permission_id = new Guid("db0f9fae-09f8-6465-78ce-f7e6775b1030") });
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("ea2a5b1a-3bad-7dc0-4bda-e9d8f6861f18")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("bb6c972a-c157-a055-7a4d-b4f4a0663633")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("501ababb-3688-7a93-2e94-b99bd70116a3")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("dd438917-22ca-9cd3-7629-d53a72fbf635")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("5eb1a5ce-fcf3-bedb-4b14-40e2a2876470")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("de043e38-fb24-b24f-d8af-00cefe86444d")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("48705c50-ad70-3241-2bad-515a8cf19e70")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("31372376-46ed-433c-a2d4-1b5b493c2b4b")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("6bf642d5-c001-6c25-9eff-9fa4e90dbbb5")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("2cbc48b9-2424-27a2-31c7-923808075a27")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("cdca08a7-7c1a-e0d0-4788-e8bd556e2254")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("5503a71e-6d4e-3b58-b07b-ec6c50f5ce8e")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("3dc9f0ad-cbab-a422-1390-e2dc6c5e0429")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("40398ee9-8189-e03d-434c-c0de0efcdb33")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("2307050c-4f67-c25b-6eab-6184c11b5f79")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("3f48952a-c012-0bce-fef6-210e8a183fb9")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("8f8a4991-88e8-a734-9ad3-2a67fc04c401")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("db0f9fae-09f8-6465-78ce-f7e6775b1030")
+                        },
+                        new
+                        {
+                            role_id = new Guid("2e1c6ffc-72cc-44a2-9c11-9f74c355bd46"),
+                            permission_id = new Guid("d0222f99-66fc-6769-8e49-7bd2beb44beb")
+                        });
                 });
 
-            modelBuilder.Entity("user_roles", b =>
+            modelBuilder.Entity("IAM_user_roles", b =>
                 {
                     b.Property<Guid>("user_id")
                         .HasColumnType("char(36)");
@@ -409,7 +495,7 @@ namespace Credence.Infrastructure.Migrations
 
                     b.HasIndex("role_id");
 
-                    b.ToTable("user_roles", (string)null);
+                    b.ToTable("IAM_user_roles", (string)null);
                 });
 
             modelBuilder.Entity("Credence.Domain.UserContext.Entities.User", b =>
@@ -431,7 +517,7 @@ namespace Credence.Infrastructure.Migrations
                                 .IsUnique()
                                 .HasDatabaseName("IX_users_email");
 
-                            b1.ToTable("users");
+                            b1.ToTable("IAM_users");
 
                             b1.WithOwner()
                                 .HasForeignKey("UserId");
@@ -441,7 +527,7 @@ namespace Credence.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("client_permissions", b =>
+            modelBuilder.Entity("IAM_client_permissions", b =>
                 {
                     b.HasOne("Credence.Domain.UserContext.Entities.Client", null)
                         .WithMany()
@@ -456,7 +542,7 @@ namespace Credence.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("role_permissions", b =>
+            modelBuilder.Entity("IAM_role_permissions", b =>
                 {
                     b.HasOne("Credence.Domain.UserContext.Entities.Permission", null)
                         .WithMany()
@@ -471,7 +557,7 @@ namespace Credence.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("user_roles", b =>
+            modelBuilder.Entity("IAM_user_roles", b =>
                 {
                     b.HasOne("Credence.Domain.UserContext.Entities.Role", null)
                         .WithMany()

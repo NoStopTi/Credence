@@ -5,6 +5,11 @@ using Credence.Api.Middlewares;
 using Credence.Application;
 using Credence.Domain.UserContext.Constants;
 using Credence.Infrastructure;
+using DotNetEnv;
+
+// Loads back/.env (walks up from the working directory) into process
+// environment variables so secrets never need to live in appsettings.json.
+Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,7 +18,9 @@ builder.Services.AddAuthJwt(builder.Configuration);
 
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(AuthorizationPolicyConst.IdentityAdmin, policy =>
-        policy.RequireClaim(JwtClaimTypesConst.Permission, PermissionsConst.Identity.Admin));
+        policy.RequireClaim(JwtClaimTypesConst.Permission, PermissionsConst.Identity.Admin))
+    .AddPolicy(AuthorizationPolicyConst.ClientsProvision, policy =>
+        policy.RequireClaim(JwtClaimTypesConst.Permission, PermissionsConst.Clients.Provision));
 
 builder.Services.AddCrossOrigin(builder.Configuration);
 
@@ -39,6 +46,8 @@ app.MapAuthEndpoints();
 app.MapAdminEndpoints();
 app.MapRoleEndpoints();
 app.MapClientEndpoints();
+app.MapPermissionEndpoints();
+app.MapProvisioningEndpoints();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
 app.Run();

@@ -1,6 +1,7 @@
 using Credence.Application.SharedContext.DomainEvents;
 using Credence.Domain.SharedContext.Events.Abstractions;
 using Credence.Infrastructure.SharedContext.Data;
+using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -10,6 +11,10 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
 {
     public AppDbContext CreateDbContext(string[] args)
     {
+        // "dotnet ef" instantiates this factory directly, bypassing Program.cs,
+        // so back/.env has to be loaded here too.
+        Env.TraversePath().Load();
+
         var connectionString = Environment.GetEnvironmentVariable("prod-credence-cs")
             ?? Environment.GetEnvironmentVariable("dev-credence-cs")
             ?? Environment.GetEnvironmentVariable("homo-credence-cs")

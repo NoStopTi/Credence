@@ -17,4 +17,10 @@ public sealed class RoleRepository(AppDbContext context) : IRoleRepository
 
     public async Task AddAsync(Role role, CancellationToken cancellationToken = default)
         => await context.Roles.AddAsync(role, cancellationToken);
+
+    public async Task<IReadOnlyList<Role>> ListAllAsync(CancellationToken cancellationToken = default)
+        => await context.Roles
+            .Include(r => r.Permissions)
+            .OrderBy(r => r.Name)
+            .ToListAsync(cancellationToken);
 }

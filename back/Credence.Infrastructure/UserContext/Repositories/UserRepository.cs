@@ -36,4 +36,27 @@ public sealed class UserRepository(AppDbContext context) : IUserRepository
 
     public async Task AddAsync(User user, CancellationToken cancellationToken = default)
         => await context.Users.AddAsync(user, cancellationToken);
+
+    public async Task<(IReadOnlyList<User> Items, int TotalCount)> SearchAsync(
+        string? search, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var query = context.Users.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(u => u.Name.ToLower().Contains(term) || u.Email.Address.Contains(term));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .Include(u => u.Roles)
+            .OrderBy(u => u.Name)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
 }

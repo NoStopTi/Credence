@@ -5,10 +5,18 @@ public static class ClientEndpointConst
     public static class Routes
     {
         public const string Group = "/v1/admin/clients";
+        public const string Revoke = "/{id:guid}/revoke";
+        public const string Reactivate = "/{id:guid}/reactivate";
     }
 
     public static class Tags
     {
         public const string Clients = "Clients";
+    }
+
+    public static class Messages
+    {
+        public const string ClientRevoked = "Client revogado com sucesso.";
+        public const string ClientReactivated = "Client reativado com sucesso.";
     }
 }

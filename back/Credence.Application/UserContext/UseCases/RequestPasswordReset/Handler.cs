@@ -5,6 +5,7 @@ using Credence.Application.SharedContext.UseCases.Abstractions;
 using Credence.Application.UserContext.Repositories.Abstractions;
 using Credence.Application.UserContext.Services.Abstractions;
 using Credence.Application.UserContext.Settings;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Credence.Application.UserContext.UseCases.RequestPasswordReset;
@@ -13,7 +14,8 @@ public sealed class Handler(
     IUserRepository userRepository,
     IEmailService emailService,
     IUnitOfWork unitOfWork,
-    IOptions<PasswordResetSettings> passwordResetOptions) : ICommandHandler<Command>
+    IOptions<PasswordResetSettings> passwordResetOptions,
+    ILogger<Handler> logger) : ICommandHandler<Command>
 {
     private readonly PasswordResetSettings _passwordReset = passwordResetOptions.Value;
 
@@ -31,7 +33,14 @@ public sealed class Handler(
         user.RequestPasswordReset(token, expiresAt);
         await unitOfWork.CommitAsync();
 
-        await emailService.SendPasswordResetAsync(user.Email.Address, user.Name, token, cancellationToken);
+        try
+        {
+            await emailService.SendPasswordResetAsync(user.Email.Address, user.Name, token, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to send password reset email to {Email} for user {UserId}", user.Email.Address, user.Id);
+        }
 
         return Result.Success();
     }

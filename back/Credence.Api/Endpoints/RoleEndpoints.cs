@@ -3,6 +3,7 @@ using Credence.Application.SharedContext.Mediator;
 using Microsoft.AspNetCore.Mvc;
 using AssignCommand = Credence.Application.UserContext.UseCases.AssignRoleToUser.Command;
 using CreateRoleCommand = Credence.Application.UserContext.UseCases.CreateRole.Command;
+using ListRolesQuery = Credence.Application.UserContext.UseCases.ListRoles.Query;
 using RemoveCommand = Credence.Application.UserContext.UseCases.RemoveRoleFromUser.Command;
 
 namespace Credence.Api.Endpoints;
@@ -15,6 +16,7 @@ public static class RoleEndpoints
             .WithTags(RoleEndpointConst.Tags.Roles)
             .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
 
+        roles.MapGet(string.Empty, HandleListRoles);
         roles.MapPost(string.Empty, HandleCreateRole);
 
         var userRoles = app.MapGroup(RoleEndpointConst.Routes.UserRolesGroup)
@@ -23,6 +25,12 @@ public static class RoleEndpoints
 
         userRoles.MapPost(RoleEndpointConst.Routes.UserRoleItem, HandleAssignRole);
         userRoles.MapDelete(RoleEndpointConst.Routes.UserRoleItem, HandleRemoveRole);
+    }
+
+    private static async Task<IResult> HandleListRoles(ISender sender, CancellationToken ct)
+    {
+        var result = await sender.Send(new ListRolesQuery(), ct);
+        return Results.Ok(result.Value);
     }
 
     private static async Task<IResult> HandleCreateRole(
