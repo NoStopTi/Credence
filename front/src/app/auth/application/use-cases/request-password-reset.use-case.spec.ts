@@ -8,7 +8,9 @@ describe('RequestPasswordResetUseCase', () => {
     const repository: Partial<AuthRepository> = {
       requestPasswordReset: vi.fn().mockResolvedValue(undefined),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: AUTH_REPOSITORY, useValue: repository }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: AUTH_REPOSITORY, useValue: repository }],
+    });
 
     await TestBed.inject(RequestPasswordResetUseCase).execute('a@x.com');
 

@@ -23,9 +23,11 @@ public sealed class ClientRepository(AppDbContext context) : IClientRepository
     public async Task AddAsync(Client client, CancellationToken cancellationToken = default)
         => await context.Clients.AddAsync(client, cancellationToken);
 
+    public void Remove(Client client) => context.Clients.Remove(client);
+
     public async Task<IReadOnlyList<Client>> ListAllAsync(CancellationToken cancellationToken = default)
         => await context.Clients
             .Include(c => c.Permissions)
-            .OrderBy(c => c.Name)
+            .OrderBy(c => c.Name.Value)
             .ToListAsync(cancellationToken);
 }

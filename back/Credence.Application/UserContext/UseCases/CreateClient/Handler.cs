@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+using Credence.Application.SharedContext.Security;
 using Credence.Application.SharedContext.Repositories.Abstractions;
 using Credence.Application.SharedContext.Results;
 using Credence.Application.SharedContext.UseCases.Abstractions;
@@ -23,7 +23,7 @@ public sealed class Handler(
             throw new PermissionNotFoundException(UserExceptionsConst.PermissionNotFound);
 
         var clientId = Guid.NewGuid().ToString("N");
-        var clientSecret = GenerateSecureSecret();
+        var clientSecret = SecureTokenGenerator.Generate();
         var secretHash = passwordHasher.Hash(clientSecret);
 
         var client = Client.Create(clientId, secretHash, request.Name);
@@ -34,13 +34,7 @@ public sealed class Handler(
         await unitOfWork.CommitAsync();
 
         return Result.Success(new Response(
-            client.Id, client.ClientId, clientSecret, client.Name,
+            client.Id, client.ClientId, clientSecret, client.Name.Value,
             [.. client.Permissions.Select(p => p.Code)]));
-    }
-
-    private static string GenerateSecureSecret()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(32);
-        return Convert.ToBase64String(bytes).Replace("+", "-").Replace("/", "_").TrimEnd('=');
     }
 }

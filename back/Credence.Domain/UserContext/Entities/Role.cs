@@ -1,5 +1,6 @@
 using Credence.Domain.SharedContext.AggregateRoots.Abstractions;
 using Credence.Domain.SharedContext.Entities;
+using Credence.Domain.UserContext.ValueObjects;
 
 namespace Credence.Domain.UserContext.Entities;
 
@@ -9,12 +10,15 @@ public sealed class Role : Entity, IAggregateRoot
 
     private Role() : base(Guid.NewGuid()) { }
 
-    private Role(Guid id, string name) : base(id) => Name = name;
+    private Role(Guid id, RoleName name) : base(id) => Name = name;
 
-    public string Name { get; private set; } = string.Empty;
+    public RoleName Name { get; private set; } = null!;
     public IReadOnlyList<Permission> Permissions => _permissions.AsReadOnly();
 
-    public static Role Create(string name) => new(Guid.NewGuid(), name);
+    public static Role Create(string name) => new(Guid.NewGuid(), RoleName.Create(name));
+
+    /// <summary>Renomeia o papel. A validação vive em <see cref="RoleName"/>.</summary>
+    public void Rename(string name) => Name = RoleName.Create(name);
 
     public void GrantPermission(Permission permission)
     {
@@ -26,4 +30,16 @@ public sealed class Role : Entity, IAggregateRoot
 
     public void RevokePermission(Permission permission) =>
         _permissions.RemoveAll(p => p.Id == permission.Id);
+
+    /// <summary>
+    /// Substitui todo o conjunto de permissões de uma vez — é o que a tela de edição de papel
+    /// envia: o estado final desejado, e não um diff calculado no cliente.
+    /// </summary>
+    public void SetPermissions(IEnumerable<Permission> permissions)
+    {
+        _permissions.Clear();
+
+        foreach (var permission in permissions)
+            GrantPermission(permission);
+    }
 }

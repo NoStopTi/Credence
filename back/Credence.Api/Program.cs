@@ -43,6 +43,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapAuthEndpoints();
+app.MapProfileEndpoints();
 app.MapAdminEndpoints();
 app.MapRoleEndpoints();
 app.MapClientEndpoints();

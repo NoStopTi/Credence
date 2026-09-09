@@ -64,7 +64,10 @@ describe('HttpAdminRepository', () => {
   });
 
   it('createClient faz POST para /v1/admin/clients e mapeia a resposta', async () => {
-    const promise = repository.createClient({ name: 'integracao-erp', permissionCodes: ['identity.admin'] });
+    const promise = repository.createClient({
+      name: 'integracao-erp',
+      permissionCodes: ['identity.admin'],
+    });
     const req = httpMock.expectOne('/v1/admin/clients');
     expect(req.request.method).toBe('POST');
     req.flush({

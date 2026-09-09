@@ -1,5 +1,9 @@
 import { inject, Injectable } from '@angular/core';
-import { AUTH_REPOSITORY, type RegisterInput, type RegisterResult } from '../../domain/repositories/auth.repository';
+import {
+  AUTH_REPOSITORY,
+  type RegisterInput,
+  type RegisterResult,
+} from '../../domain/repositories/auth.repository';
 
 @Injectable({ providedIn: 'root' })
 export class RegisterUseCase {

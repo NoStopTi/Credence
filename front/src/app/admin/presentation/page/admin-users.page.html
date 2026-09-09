@@ -1,61 +1,64 @@
-<div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-  <h1 class="text-3xl font-semibold text-text">Administração de usuários</h1>
+<div [class]="pageClass">
+  <h1 [class]="titleClass">{{ labels.title }}</h1>
 
-  <nav class="mt-4 flex gap-2 text-sm">
-    <a routerLink="/admin" class="rounded-xl bg-bg-subtle px-3 py-2 font-medium text-text"
-      >Usuários</a
-    >
-    <a routerLink="/admin/roles" class="rounded-xl px-3 py-2 font-medium text-text-muted hover:bg-bg-subtle"
-      >Roles</a
-    >
-    <a routerLink="/admin/clients" class="rounded-xl px-3 py-2 font-medium text-text-muted hover:bg-bg-subtle"
-      >Clients</a
-    >
-  </nav>
+  <app-admin-nav current="users" />
 
-  <div class="mt-8 flex items-center justify-between gap-4">
-    <input
-      type="search"
-      placeholder="Buscar por nome ou e-mail..."
-      [value]="searchTerm()"
-      (input)="onSearchInput($event)"
-      class="w-full max-w-sm rounded-xl border border-border bg-bg px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-    />
-    <span class="whitespace-nowrap text-sm text-text-muted">{{ totalCount() }} usuário(s)</span>
+  <div class="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex w-full flex-col gap-3 sm:max-w-xl sm:flex-row">
+      <input
+        type="search"
+        [placeholder]="labels.searchPlaceholder"
+        [value]="searchTerm()"
+        (input)="onSearchInput($event)"
+        [class]="inputClass"
+      />
+      <select [value]="roleFilter()" (change)="onRoleFilterChange($event)" [class]="inputClass">
+        <option value="">{{ labels.allRoles }}</option>
+        @for (role of roles(); track role.id) {
+          <option [value]="role.id">{{ role.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="whitespace-nowrap text-sm text-text-muted">
+        {{ totalCount() }} {{ labels.countSuffix }}
+      </span>
+      <a [routerLink]="routes.newUser" [class]="primaryButtonClass">{{ labels.newUser }}</a>
+    </div>
   </div>
 
   @if (loadError()) {
-    <p class="mt-4 rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
-      {{ loadError() }}
-    </p>
+    <p [class]="errorClass" role="alert">{{ loadError() }}</p>
   }
   @if (rowError()) {
-    <p class="mt-4 rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
-      {{ rowError() }}
-    </p>
+    <p [class]="errorClass" role="alert">{{ rowError() }}</p>
   }
 
   <div class="mt-4 overflow-x-auto rounded-2xl bg-bg-subtle">
-    <table class="w-full min-w-[720px] text-left text-sm">
+    <table class="w-full min-w-[820px] text-left text-sm">
       <thead>
         <tr class="border-b border-border text-text-muted">
-          <th class="px-4 py-3 font-medium">Nome</th>
-          <th class="px-4 py-3 font-medium">E-mail</th>
-          <th class="px-4 py-3 font-medium">Status</th>
-          <th class="px-4 py-3 font-medium">Papéis</th>
-          <th class="px-4 py-3 font-medium">2FA</th>
-          <th class="px-4 py-3 font-medium">Ações</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnName }}</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnEmail }}</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnStatus }}</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnRoles }}</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnTwoFactor }}</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnActions }}</th>
         </tr>
       </thead>
       <tbody>
         @for (user of users(); track user.id) {
           <tr class="border-b border-border/60 align-top last:border-0">
             <td class="px-4 py-3 text-text">{{ user.name }}</td>
-            <td class="px-4 py-3 text-text-muted">{{ user.email }}</td>
+            <td class="px-4 py-3 text-text-muted">
+              {{ user.email }}
+              @if (!user.isEmailConfirmed) {
+                <span class="mt-1 block text-xs text-error">{{ labels.emailPending }}</span>
+              }
+            </td>
             <td class="px-4 py-3">
-              <span [class]="statusBadgeClass(user.status)">
-                {{ statusLabel(user.status) }}
-              </span>
+              <span [class]="statusBadgeClass(user.status)">{{ statusLabel(user.status) }}</span>
               @if (user.lockReason) {
                 <p class="mt-1 max-w-[16rem] text-xs text-text-muted">{{ user.lockReason }}</p>
               }
@@ -64,22 +67,24 @@
               @if (user.roles.length > 0) {
                 <div class="flex flex-wrap gap-1">
                   @for (role of user.roles; track role.id) {
-                    <span class="rounded-full bg-bg px-2 py-1 text-xs text-text">{{ role.name }}</span>
+                    <span [class]="neutralBadgeClass">{{ role.name }}</span>
                   }
                 </div>
               } @else {
-                <span class="text-xs text-text-muted">—</span>
+                <span class="text-xs text-text-muted">{{ labels.none }}</span>
               }
             </td>
-            <td class="px-4 py-3 text-text-muted">{{ user.twoFactorEnabled ? 'Sim' : 'Não' }}</td>
+            <td class="px-4 py-3 text-text-muted">
+              {{ user.twoFactorEnabled ? labels.yes : labels.no }}
+            </td>
             <td class="px-4 py-3">
               @if (lockingUserId() === user.id) {
                 <div class="flex flex-col gap-2">
                   <input
                     type="text"
-                    placeholder="Motivo do bloqueio"
+                    [placeholder]="labels.lockReasonPlaceholder"
                     [value]="lockReason()"
-                    (input)="lockReason.set($any($event.target).value)"
+                    (input)="onLockReasonInput($event)"
                     class="w-48 rounded-lg border border-border bg-bg px-2 py-1 text-xs text-text focus:border-primary focus:outline-none"
                   />
                   <div class="flex gap-2">
@@ -87,67 +92,72 @@
                       type="button"
                       [disabled]="isLoading()"
                       (click)="confirmLock(user.id)"
-                      class="rounded-lg border border-error px-2 py-1 text-xs font-medium text-error hover:bg-error/10 disabled:cursor-not-allowed disabled:opacity-60"
+                      [class]="smallDangerButtonClass"
                     >
-                      Confirmar
+                      {{ labels.confirm }}
                     </button>
-                    <button
-                      type="button"
-                      (click)="cancelLock()"
-                      class="rounded-lg border border-border px-2 py-1 text-xs font-medium text-text-muted hover:bg-bg"
-                    >
-                      Cancelar
+                    <button type="button" (click)="cancelLock()" [class]="smallButtonClass">
+                      {{ labels.cancel }}
                     </button>
                   </div>
                 </div>
-              } @else if (user.status === 'Active') {
-                <button
-                  type="button"
-                  [disabled]="isLoading()"
-                  (click)="startLock(user.id)"
-                  class="rounded-lg border border-error px-2 py-1 text-xs font-medium text-error hover:bg-error/10 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  Bloquear
-                </button>
               } @else {
-                <button
-                  type="button"
-                  [disabled]="isLoading()"
-                  (click)="unlock(user.id)"
-                  class="rounded-lg bg-primary px-2 py-1 text-xs font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  Desbloquear
-                </button>
+                <div class="flex flex-wrap gap-2">
+                  <a [routerLink]="userLink(user.id)" [class]="smallButtonClass">
+                    {{ labels.edit }}
+                  </a>
+                  @if (isActive(user)) {
+                    <button
+                      type="button"
+                      [disabled]="isLoading()"
+                      (click)="startLock(user.id)"
+                      [class]="smallDangerButtonClass"
+                    >
+                      {{ labels.lock }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      [disabled]="isLoading()"
+                      (click)="unlock(user.id)"
+                      [class]="smallButtonClass"
+                    >
+                      {{ labels.unlock }}
+                    </button>
+                  }
+                </div>
               }
             </td>
           </tr>
         } @empty {
           <tr>
-            <td colspan="6" class="px-4 py-8 text-center text-text-muted">Nenhum usuário encontrado.</td>
+            <td colspan="6" class="px-4 py-8 text-center text-text-muted">{{ labels.empty }}</td>
           </tr>
         }
       </tbody>
     </table>
   </div>
 
-  <div class="mt-4 flex items-center justify-between text-sm text-text-muted">
-    <span>Página {{ page() }} de {{ totalPages }}</span>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-text-muted">
+    <span>
+      {{ labels.pagePrefix }} {{ page() }} {{ labels.pageSeparator }} {{ totalPages() }}
+    </span>
     <div class="flex gap-2">
       <button
         type="button"
         [disabled]="page() <= 1"
         (click)="previousPage()"
-        class="rounded-xl border border-border px-3 py-2 font-medium text-text hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-60"
+        [class]="secondaryButtonClass"
       >
-        Anterior
+        {{ labels.previous }}
       </button>
       <button
         type="button"
-        [disabled]="page() >= totalPages"
+        [disabled]="page() >= totalPages()"
         (click)="nextPage()"
-        class="rounded-xl border border-border px-3 py-2 font-medium text-text hover:bg-bg-subtle disabled:cursor-not-allowed disabled:opacity-60"
+        [class]="secondaryButtonClass"
       >
-        Próxima
+        {{ labels.next }}
       </button>
     </div>
   </div>

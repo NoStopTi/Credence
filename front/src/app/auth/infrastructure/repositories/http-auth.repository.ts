@@ -18,7 +18,12 @@ import type {
   RegisterResponseDto,
   TwoFactorSetupResponseDto,
 } from '../dtos/auth.dto';
-import { toAuthTokens, toLoginResult, toRegisterResult, toTwoFactorSetup } from '../mappers/auth.mapper';
+import {
+  toAuthTokens,
+  toLoginResult,
+  toRegisterResult,
+  toTwoFactorSetup,
+} from '../mappers/auth.mapper';
 
 @Injectable({ providedIn: 'root' })
 export class HttpAuthRepository implements AuthRepository {
@@ -47,14 +52,18 @@ export class HttpAuthRepository implements AuthRepository {
 
   async refresh(refreshToken: string): Promise<AuthTokens> {
     const dto = await firstValueFrom(
-      this.http.post<RefreshResponseDto>(`${this.baseUrl}/v1/auth/refresh`, { token: refreshToken }),
+      this.http.post<RefreshResponseDto>(`${this.baseUrl}/v1/auth/refresh`, {
+        token: refreshToken,
+      }),
     );
     return toAuthTokens(dto.token);
   }
 
   async requestPasswordReset(email: string): Promise<void> {
     await firstValueFrom(
-      this.http.post<MessageResponseDto>(`${this.baseUrl}/v1/auth/password/reset-request`, { email }),
+      this.http.post<MessageResponseDto>(`${this.baseUrl}/v1/auth/password/reset-request`, {
+        email,
+      }),
     );
   }
 
@@ -95,6 +104,12 @@ export class HttpAuthRepository implements AuthRepository {
       this.http.delete<MessageResponseDto>(`${this.baseUrl}/v1/auth/two-factor/disable`, {
         body: { code },
       }),
+    );
+  }
+
+  async logout(): Promise<void> {
+    await firstValueFrom(
+      this.http.post<MessageResponseDto>(`${this.baseUrl}/v1/me/logout`, {}),
     );
   }
 }

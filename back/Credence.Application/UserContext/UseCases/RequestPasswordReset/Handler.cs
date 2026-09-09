@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+using Credence.Application.SharedContext.Security;
 using Credence.Application.SharedContext.Repositories.Abstractions;
 using Credence.Application.SharedContext.Results;
 using Credence.Application.SharedContext.UseCases.Abstractions;
@@ -27,7 +27,7 @@ public sealed class Handler(
         if (user is null)
             return Result.Success();
 
-        var token = GenerateSecureToken();
+        var token = SecureTokenGenerator.Generate();
         var expiresAt = DateTime.UtcNow.AddMinutes(_passwordReset.TokenExpirationMinutes);
 
         user.RequestPasswordReset(token, expiresAt);
@@ -35,7 +35,7 @@ public sealed class Handler(
 
         try
         {
-            await emailService.SendPasswordResetAsync(user.Email.Address, user.Name, token, cancellationToken);
+            await emailService.SendPasswordResetAsync(user.Email.Address, user.Name.Value, token, cancellationToken);
         }
         catch (Exception ex)
         {
@@ -43,11 +43,5 @@ public sealed class Handler(
         }
 
         return Result.Success();
-    }
-
-    private static string GenerateSecureToken()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(32);
-        return Convert.ToBase64String(bytes).Replace("+", "-").Replace("/", "_").TrimEnd('=');
     }
 }

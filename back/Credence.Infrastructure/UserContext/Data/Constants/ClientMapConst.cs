@@ -1,3 +1,5 @@
+using Credence.Domain.UserContext.Constants;
+
 namespace Credence.Infrastructure.UserContext.Data.Constants;
 
 public static class ClientMapConst
@@ -29,7 +31,8 @@ public static class ClientMapConst
     {
         public const int ClientId = 64;
         public const int SecretHash = 256;
-        public const int Name = 100;
+        /// <summary>O Domain é o dono do limite (regra 2): a coluna apenas o espelha.</summary>
+        public const int Name = UserConst.ClientName.MaxLength;
     }
 
     public static class ClientPermissions

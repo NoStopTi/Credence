@@ -24,14 +24,14 @@ public sealed class JwtService(IOptions<JwtSettings> jwtOptions) : IJwtService
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email.Address),
-            new(JwtRegisteredClaimNames.Name, user.Name),
+            new(JwtRegisteredClaimNames.Name, user.Name.Value),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.Iat,
                 DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(),
                 ClaimValueTypes.Integer64)
         };
 
-        claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role.Name)));
+        claims.AddRange(user.Roles.Select(role => new Claim(ClaimTypes.Role, role.Name.Value)));
 
         var permissionCodes = user.Roles
             .SelectMany(role => role.Permissions)
@@ -62,7 +62,7 @@ public sealed class JwtService(IOptions<JwtSettings> jwtOptions) : IJwtService
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, client.ClientId),
-            new(JwtClaimTypesConst.ClientName, client.Name),
+            new(JwtClaimTypesConst.ClientName, client.Name.Value),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.Iat,
                 DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(),

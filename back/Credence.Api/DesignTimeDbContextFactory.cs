@@ -7,8 +7,17 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Credence.Api;
 
+/// <summary>
+/// Usado apenas por "dotnet ef". Fixa a versão do servidor em vez de detectá-la, para que gerar
+/// ou aplicar uma migration não exija que a connection string de maior prioridade esteja no ar —
+/// mesmo padrão de CustomerEmployeeAC.Api.DesignTimeDbContextFactory.
+/// </summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
+    private const string DesignTimeConnectionString = "Server=localhost;Database=design_time;User=root;Password=";
+    private const string DefaultServerVersion = "8.0.36";
+    private const string ServerVersionVariable = "credence__server__version";
+
     public AppDbContext CreateDbContext(string[] args)
     {
         // "dotnet ef" instantiates this factory directly, bypassing Program.cs,
@@ -18,10 +27,12 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
         var connectionString = Environment.GetEnvironmentVariable("prod-credence-cs")
             ?? Environment.GetEnvironmentVariable("dev-credence-cs")
             ?? Environment.GetEnvironmentVariable("homo-credence-cs")
-            ?? throw new InvalidOperationException("Connection strings are not configured in the environment variables.");
+            ?? DesignTimeConnectionString;
+
+        var serverVersion = Environment.GetEnvironmentVariable(ServerVersionVariable) ?? DefaultServerVersion;
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
+            .UseMySql(connectionString, new MySqlServerVersion(new Version(serverVersion)),
                 mysql => mysql.MigrationsAssembly("Credence.Infrastructure"))
             .Options;
 

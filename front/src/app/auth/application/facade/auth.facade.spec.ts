@@ -5,6 +5,7 @@ import { ConfirmEmailUseCase } from '../use-cases/confirm-email.use-case';
 import { ConfirmTwoFactorUseCase } from '../use-cases/confirm-two-factor.use-case';
 import { DisableTwoFactorUseCase } from '../use-cases/disable-two-factor.use-case';
 import { LoginUseCase } from '../use-cases/login.use-case';
+import { LogoutUseCase } from '../use-cases/logout.use-case';
 import { RefreshSessionUseCase } from '../use-cases/refresh-session.use-case';
 import { RegisterUseCase } from '../use-cases/register.use-case';
 import { RequestPasswordResetUseCase } from '../use-cases/request-password-reset.use-case';
@@ -41,6 +42,7 @@ describe('AuthFacade', () => {
       providers: [
         { provide: RegisterUseCase, useValue: { execute: vi.fn() } },
         { provide: LoginUseCase, useValue: loginUseCase },
+        { provide: LogoutUseCase, useValue: { execute: vi.fn().mockResolvedValue(undefined) } },
         { provide: ConfirmEmailUseCase, useValue: { execute: vi.fn() } },
         { provide: RefreshSessionUseCase, useValue: refreshSessionUseCase },
         { provide: RequestPasswordResetUseCase, useValue: { execute: vi.fn() } },
@@ -146,7 +148,7 @@ describe('AuthFacade', () => {
     });
     await facade.login({ email: 'ana@x.com', password: 'x' });
 
-    facade.logout();
+    await facade.logout();
 
     expect(facade.isAuthenticated()).toBe(false);
     expect(facade.getAccessToken()).toBeNull();

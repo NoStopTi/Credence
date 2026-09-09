@@ -23,12 +23,10 @@
           >Esqueceu a senha?</a
         >
       </div>
-      <input
-        id="password"
-        type="password"
+      <app-password-input
+        inputId="password"
         autocomplete="current-password"
-        [formField]="loginForm.password"
-        class="w-full rounded-lg border border-border px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+        [field]="loginForm.password"
       />
       @if (loginForm.password().touched() && loginForm.password().invalid()) {
         <p class="mt-1 text-sm text-error">{{ loginForm.password().errors()[0]?.message }}</p>

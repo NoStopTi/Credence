@@ -13,10 +13,22 @@ namespace Credence.Infrastructure.UserContext.Data;
 /// </summary>
 public static class RoleSeed
 {
-    public const string AdministratorRoleName = "Administrator";
+    public const string AdministratorRoleName = RoleConst.AdministratorName;
+
     public static readonly Guid AdministratorRoleId = DeterministicId($"role:{AdministratorRoleName}");
 
-    public static object AdministratorRole { get; } = new { Id = AdministratorRoleId, Name = AdministratorRoleName };
+    public static object AdministratorRole { get; } = new { Id = AdministratorRoleId };
+
+    /// <summary>
+    /// Linha do owned type que guarda o nome do papel. Como <c>RoleName</c> divide a tabela com
+    /// <c>Role</c> (table splitting), o HasData do owned type precisa informar explicitamente a
+    /// chave estrangeira sombra que o EF Core cria para ele — daí o <c>RoleId</c> aqui.
+    /// </summary>
+    public static object AdministratorRoleNameData { get; } = new
+    {
+        RoleId = AdministratorRoleId,
+        Value = AdministratorRoleName
+    };
 
     public static IReadOnlyList<object> AdministratorRolePermissions { get; } =
     [

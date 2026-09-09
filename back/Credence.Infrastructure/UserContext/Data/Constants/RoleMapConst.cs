@@ -1,3 +1,5 @@
+using Credence.Domain.UserContext.Constants;
+
 namespace Credence.Infrastructure.UserContext.Data.Constants;
 
 public static class RoleMapConst
@@ -23,7 +25,8 @@ public static class RoleMapConst
 
     public static class Lengths
     {
-        public const int Name = 100;
+        /// <summary>O Domain é o dono do limite (regra 2): a coluna apenas o espelha.</summary>
+        public const int Name = UserConst.RoleName.MaxLength;
     }
 
     public static class UserRoles

@@ -18,11 +18,20 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
             .HasColumnName(UserMapConst.Columns.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.Name)
-            .HasColumnName(UserMapConst.Columns.Name)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(UserMapConst.Lengths.Name)
-            .IsRequired();
+        // UserName é mapeado como owned type, e não com HasConversion, pelo mesmo motivo de Email:
+        // o repositório precisa filtrar por nome (u.Name.Value.Contains(...)) e o EF Core só
+        // traduz isso para SQL quando o V.O. é um owned type. Mesma coluna, mesmo tipo e mesmo
+        // tamanho de antes — a introdução do V.O. não altera o schema.
+        builder.OwnsOne(x => x.Name, name =>
+        {
+            name.Property(n => n.Value)
+                .HasColumnName(UserMapConst.Columns.Name)
+                .HasColumnType(UserMapConst.ColumnTypes.Varchar)
+                .HasMaxLength(UserMapConst.Lengths.Name)
+                .IsRequired();
+        });
+
+        builder.Navigation(x => x.Name).IsRequired();
 
         builder.OwnsOne(x => x.Email, email =>
         {

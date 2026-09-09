@@ -14,13 +14,14 @@ import {
 import { AuthFacade } from '../../application/facade/auth.facade';
 import { extractApiErrorMessage } from '../../../shared/http/api-error';
 import { AuthCardComponent } from '../components/auth-card/auth-card.component';
+import { PasswordInputComponent } from '../../../shared/ui/password-input/password-input.component';
 
 const PASSWORD_COMPLEXITY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
 
 @Component({
   selector: 'app-register-page',
   standalone: true,
-  imports: [FormField, RouterLink, AuthCardComponent],
+  imports: [FormField, RouterLink, AuthCardComponent, PasswordInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './register.page.html',
 })

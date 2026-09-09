@@ -34,11 +34,17 @@ public sealed class ClientMap : IEntityTypeConfiguration<Client>
             .HasMaxLength(ClientMapConst.Lengths.SecretHash)
             .IsRequired();
 
-        builder.Property(x => x.Name)
-            .HasColumnName(ClientMapConst.Columns.Name)
-            .HasColumnType(ClientMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(ClientMapConst.Lengths.Name)
-            .IsRequired();
+        // Owned type pelo mesmo motivo de UserName (ver UserMap).
+        builder.OwnsOne(x => x.Name, name =>
+        {
+            name.Property(n => n.Value)
+                .HasColumnName(ClientMapConst.Columns.Name)
+                .HasColumnType(ClientMapConst.ColumnTypes.Varchar)
+                .HasMaxLength(ClientMapConst.Lengths.Name)
+                .IsRequired();
+        });
+
+        builder.Navigation(x => x.Name).IsRequired();
 
         builder.Property(x => x.IsActive)
             .HasColumnName(ClientMapConst.Columns.IsActive)

@@ -12,7 +12,7 @@ public sealed class Handler(IClientRepository clientRepository) : IQueryHandler<
 
         var items = clients
             .Select(c => new ClientItem(
-                c.Id, c.ClientId, c.Name, c.IsActive, c.CreatedAt, [.. c.Permissions.Select(p => p.Code)]))
+                c.Id, c.ClientId, c.Name.Value, c.IsActive, c.CreatedAt, [.. c.Permissions.Select(p => p.Code)]))
             .ToList();
 
         return Result.Success(new Response(items));

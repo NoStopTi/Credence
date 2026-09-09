@@ -83,17 +83,54 @@ para usuário humano e para máquina.
 | `machines.report` | Enviar relatório de hardware | Agente de máquina |
 | `company_customers.view` | Visualizar clientes | Frontend |
 | `company_customers.create` | Cadastrar clientes | Frontend |
-| `uploads.manage` | Upload de arquivos (NF-e) | Frontend |
-| `emails.send` | Enviar e-mail | Frontend |
+| `company_customers.emit_nfse` | Emitir NFS-e (individual ou em lote) | Frontend |
+| `uploads.manage` | Upload de arquivos (NF-e) | — (órfã, ver nota abaixo) |
+| `emails.send` | Enviar e-mail | — (órfã, ver nota abaixo) |
 | `aggregate_apps.manage` | CRUD de aplicativos agregados | Frontend |
 | `aggregate_apps.read` | Consultar aplicativos agregados | Conductor.Ws |
+| `sales.view` | Visualizar vendas | Frontend |
+| `sales.create` | Cadastrar vendas | Frontend |
+| `sales.update` | Atualizar venda / registrar pagamento / sinalizar | Frontend |
+| `sales.delete` | Remover vendas | Frontend |
+| `services.view` | Visualizar atendimentos | Frontend |
+| `services.create` | Cadastrar atendimentos | Frontend |
+| `services.update` | Atualizar / sinalizar atendimentos | Frontend |
+| `services.delete` | Remover atendimentos | Frontend |
+| `financial_reports.view` | Visualizar relatórios financeiros e o controle mensal | Frontend |
+| `it_assets.view` | Visualizar ativos de TI e baixar suas fotos | Frontend |
+| `it_assets.create` | Cadastrar ativos de TI | Frontend |
+| `it_assets.update` | Atualizar ativo de TI / gerenciar suas fotos | Frontend |
+| `it_assets.delete` | Remover ativos de TI | Frontend |
+| `it_assets.reveal_password` | Revelar a credencial de acesso do ativo em texto puro | Frontend |
+| `hardware_suppliers.view` | Visualizar fornecedores de hardware | Frontend |
+| `hardware_suppliers.create` | Cadastrar fornecedores de hardware | Frontend |
+| `hardware_suppliers.update` | Atualizar fornecedores de hardware | Frontend |
+| `hardware_suppliers.delete` | Remover fornecedores de hardware | Frontend |
+| `transport_orders.view` | Visualizar corridas de transporte | Frontend |
+| `transport_orders.create` | Cadastrar corridas de transporte | Frontend |
+| `transport_orders.update` | Atualizar corrida / mudar status ou responsável pela cobrança | Frontend |
+| `transport_orders.delete` | Remover corridas de transporte | Frontend |
+| `technicians.view` | Visualizar técnicos de TI | Frontend |
+| `technicians.create` | Cadastrar técnicos de TI | Frontend |
+| `technicians.update` | Atualizar técnicos de TI | Frontend |
+| `technicians.delete` | Remover técnicos de TI | Frontend |
+| `technical_requests.view` | Visualizar chamados técnicos | Frontend |
+| `technical_requests.create` | Abrir chamados técnicos | Frontend |
+| `technical_requests.update` | Atualizar / agendar / mudar status de chamados | Frontend |
+| `technical_requests.delete` | Remover chamados técnicos | Frontend |
 | `identity.admin` | Superusuário do Credence (usuários, papéis, clients) | Frontend |
 | `clients.provision` | Autoprovisionar clients de agente de máquina | Instalador do Conductor.Ws |
 
 > ⚠️ Este catálogo é **duplicado manualmente** em
-> `CustomerEmployeeAC.Api/Configurations/Constants/PermissionsConst.cs` — não existe pacote de
+> `CustomerEmployeeAC.Api/Authorization/PermissionConstants.cs` — não existe pacote de
 > contratos compartilhado entre os dois repositórios. Qualquer novo código de permissão
 > precisa ser adicionado nos dois lados, com o mesmo valor de string.
+
+> ℹ️ **Permissões órfãs**: `uploads.manage` e `emails.send` foram criadas para os endpoints
+> `api/v1/files/UploadFilesAsync` e `api/v1/emails/SendEmailNfeAsync` da `CustomerEmployeeAC.Api`,
+> que não existem mais. Nenhum consumidor as exige hoje. Foram mantidas no catálogo de propósito:
+> removê-las exigiria uma migration destrutiva (`DELETE` em `IAM_permissions` e
+> `IAM_role_permissions`) sobre bancos já em uso. Remover só numa limpeza deliberada.
 
 ## Referência de endpoints (`Credence.Api`)
 
@@ -110,19 +147,53 @@ para usuário humano e para máquina.
 | POST | `/v1/auth/two-factor/confirm` | usuário autenticado | confirma ativação do 2FA |
 | POST | `/v1/auth/two-factor/verify` | pública (parte do fluxo de login) | valida código 2FA |
 | DELETE | `/v1/auth/two-factor/disable` | usuário autenticado | desativa 2FA |
+| GET | `/v1/me` | usuário autenticado | perfil próprio, com papéis e permissões efetivas |
+| PUT | `/v1/me` | usuário autenticado | altera o próprio nome |
+| PUT | `/v1/me/password` | usuário autenticado | troca a própria senha (exige a senha atual) |
+| POST | `/v1/me/logout` | usuário autenticado | revoga o próprio refresh token |
+| GET | `/v1/admin/users` | `identity.admin` | lista/busca usuários (paginado, filtro por papel) |
+| GET | `/v1/admin/users/{id}` | `identity.admin` | detalhe do usuário + permissões efetivas |
+| POST | `/v1/admin/users` | `identity.admin` | cria usuário (senha opcional; gerada se omitida) |
+| PUT | `/v1/admin/users/{id}` | `identity.admin` | altera nome e e-mail |
+| DELETE | `/v1/admin/users/{id}` | `identity.admin` | remove usuário |
+| PUT | `/v1/admin/users/{id}/roles` | `identity.admin` | substitui o conjunto de papéis |
 | POST | `/v1/admin/users/{id}/lock` | `identity.admin` | bloqueia usuário |
 | POST | `/v1/admin/users/{id}/unlock` | `identity.admin` | desbloqueia usuário |
-| GET | `/v1/admin/users` | `identity.admin` | lista/busca usuários (paginado) |
-| POST | `/v1/admin/roles` | `identity.admin` | cria role + concede permissões |
+| POST | `/v1/admin/users/{id}/password/reset` | `identity.admin` | redefine a senha (gera uma temporária se omitida) |
+| POST | `/v1/admin/users/{id}/email/resend-confirmation` | `identity.admin` | reenvia o link de confirmação |
+| POST | `/v1/admin/users/{id}/email/confirm` | `identity.admin` | confirma o e-mail manualmente |
+| POST | `/v1/admin/users/{id}/sessions/revoke` | `identity.admin` | encerra as sessões do usuário |
+| DELETE | `/v1/admin/users/{id}/two-factor` | `identity.admin` | desativa o 2FA do usuário |
 | GET | `/v1/admin/roles` | `identity.admin` | lista roles |
+| GET | `/v1/admin/roles/{id}` | `identity.admin` | detalhe da role + nº de usuários vinculados |
+| POST | `/v1/admin/roles` | `identity.admin` | cria role + concede permissões |
+| PUT | `/v1/admin/roles/{id}` | `identity.admin` | renomeia a role e substitui suas permissões |
+| DELETE | `/v1/admin/roles/{id}` | `identity.admin` | remove uma role sem usuários vinculados |
 | POST | `/v1/admin/users/{userId}/roles/{roleId}` | `identity.admin` | atribui role a usuário |
 | DELETE | `/v1/admin/users/{userId}/roles/{roleId}` | `identity.admin` | remove role de usuário |
 | GET | `/v1/admin/clients` | `identity.admin` | lista clients (sem o secret) |
 | POST | `/v1/admin/clients` | `identity.admin` | cria client + retorna secret (uma única vez) |
+| PUT | `/v1/admin/clients/{id}` | `identity.admin` | renomeia o client e substitui suas permissões |
+| DELETE | `/v1/admin/clients/{id}` | `identity.admin` | remove client |
 | POST | `/v1/admin/clients/{id}/revoke` | `identity.admin` | revoga client |
 | POST | `/v1/admin/clients/{id}/reactivate` | `identity.admin` | reativa client revogado |
-| GET | `/v1/admin/permissions` | `identity.admin` | lista o catálogo de permissões |
+| POST | `/v1/admin/clients/{id}/secret/rotate` | `identity.admin` | gera novo secret mantendo ClientId e permissões |
+| GET | `/v1/admin/permissions` | `identity.admin` | lista o catálogo de permissões (com o grupo de cada código) |
 | POST | `/v1/provisioning/clients` | `clients.provision` | autoprovisiona um client de agente de máquina |
+
+### Travas de segurança da administração de identidade
+
+Quatro invariantes impedem que uma operação administrativa deixe o sistema sem saída:
+
+- **Último administrador**: remover, bloquear ou tirar o papel de administração do único usuário
+  ativo com `identity.admin` é recusado (409). Sem isso, ninguém mais conseguiria entrar no
+  painel para desfazer a operação.
+- **Operação sobre a própria conta**: um administrador não remove nem bloqueia a si mesmo, nem
+  tira o próprio `identity.admin` (403).
+- **Papel protegido**: a role `Administrator` (`RoleConst.AdministratorName`), semeada com todas
+  as permissões, não pode ser renomeada, ter permissões alteradas nem ser removida (403).
+- **Papel em uso**: remover uma role ainda atribuída a algum usuário é recusado (409) — a
+  desatribuição precisa ser explícita, para que se veja quem perde permissões.
 
 Os endpoints sob `/v1/admin` exigem a policy `IdentityAdmin` (`Credence.Api/Authorization/AuthorizationPolicyConst.cs`),
 que checa a claim `permission = identity.admin` no token. Antes desta correção, eles usavam
@@ -141,15 +212,21 @@ seria uma escalação de privilégio óbvia — o primeiro administrador precisa
 diretamente no banco:
 
 1. Cadastrar o usuário normalmente (`POST /v1/auth/register` + confirmação de e-mail).
-2. A migration `AddIdentityAdminRole` já semeia um papel `Administrator` com todas as
-   permissões do catálogo, inclusive `identity.admin`. Vincular o usuário a esse papel:
+   **O registro não concede papel nenhum** — é de propósito. Um usuário recém-criado recebe um
+   token válido, porém sem nenhuma claim `permission`, e por isso toma 403 em qualquer endpoint
+   protegido (aqui e na `CustomerEmployeeAC.Api`). Não é erro de configuração.
+2. A migration inicial já semeia um papel `Administrator` com todas as permissões do catálogo,
+   inclusive `identity.admin`. Vincular o usuário a esse papel:
 
    ```sql
-   INSERT INTO user_roles (user_id, role_id)
+   INSERT IGNORE INTO IAM_user_roles (user_id, role_id)
    SELECT u.id, r.id
-   FROM users u, roles r
+   FROM IAM_users u, IAM_roles r
    WHERE u.email = 'admin@suaempresa.com' AND r.name = 'Administrator';
    ```
+
+   > As tabelas têm o prefixo `IAM_` (ver `PermissionMapConst`/`UserMapConst`). Versões
+   > anteriores deste runbook citavam `users`/`roles`/`user_roles` sem prefixo — não existem.
 
 3. Pedir para o usuário refazer login — a claim `permission=identity.admin` só entra em um
    token novo (tokens já emitidos não são revalidados contra o banco a cada request).

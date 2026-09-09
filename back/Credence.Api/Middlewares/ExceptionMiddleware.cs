@@ -50,6 +50,17 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
             ClientInactiveException => (StatusCodes.Status403Forbidden, exception.Message),
             InvalidClientCredentialsException => (StatusCodes.Status401Unauthorized, exception.Message),
             PermissionNotAllowedForProvisioningException => (StatusCodes.Status403Forbidden, exception.Message),
+            InvalidUserNameException => (StatusCodes.Status400BadRequest, exception.Message),
+            InvalidRoleNameException => (StatusCodes.Status400BadRequest, exception.Message),
+            InvalidClientNameException => (StatusCodes.Status400BadRequest, exception.Message),
+            InvalidCurrentPasswordException => (StatusCodes.Status400BadRequest, exception.Message),
+            EmailAlreadyConfirmedException => (StatusCodes.Status409Conflict, exception.Message),
+            TwoFactorNotEnabledException => (StatusCodes.Status409Conflict, exception.Message),
+            RoleInUseException => (StatusCodes.Status409Conflict, exception.Message),
+            ProtectedRoleException => (StatusCodes.Status403Forbidden, exception.Message),
+            SelfOperationNotAllowedException => (StatusCodes.Status403Forbidden, exception.Message),
+            LastAdministratorException => (StatusCodes.Status409Conflict, exception.Message),
+            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, exception.Message),
             DomainException => (StatusCodes.Status400BadRequest, exception.Message),
 
             _ => (StatusCodes.Status500InternalServerError, ExceptionMiddlewareConst.InternalServerError)

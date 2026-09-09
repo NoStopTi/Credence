@@ -1,0 +1,71 @@
+<div [class]="pageClass">
+  <h1 [class]="titleClass">{{ title() }}</h1>
+
+  <app-admin-nav current="roles" />
+
+  <a [routerLink]="routes.roles" class="mt-4 inline-block text-sm text-primary hover:underline">
+    {{ labels.backToList }}
+  </a>
+
+  @if (loadError()) {
+    <p [class]="errorClass" role="alert">{{ loadError() }}</p>
+  }
+
+  @if (isProtected()) {
+    <p class="mt-4 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning">
+      {{ labels.protectedWarning }}
+    </p>
+  }
+
+  <form (ngSubmit)="onSubmit()">
+    <section [class]="sectionClass">
+      <label [class]="labelClass" for="role-name">{{ labels.name }}</label>
+      <input
+        id="role-name"
+        type="text"
+        [formField]="roleForm.name"
+        [readOnly]="isProtected()"
+        [class]="inputClass + ' sm:max-w-md'"
+      />
+      @if (roleForm.name().touched() && roleForm.name().invalid()) {
+        <p [class]="fieldErrorClass">{{ roleForm.name().errors()[0]?.message }}</p>
+      }
+
+      @if (detail(); as role) {
+        <p class="mt-2 text-sm text-text-muted">
+          {{ labels.assignedUsersPrefix }} {{ role.assignedUserCount }}
+          {{ labels.assignedUsersSuffix }}
+        </p>
+      }
+    </section>
+
+    <section [class]="sectionClass">
+      <h2 class="text-lg font-semibold text-text">{{ labels.permissions }}</h2>
+
+      <div class="mt-4">
+        <app-permission-picker
+          [permissions]="permissions()"
+          [(selected)]="selectedCodes"
+          [disabled]="isProtected()"
+        />
+      </div>
+    </section>
+
+    @if (!isProtected()) {
+      <button
+        type="submit"
+        [disabled]="isLoading()"
+        [class]="primaryButtonClass + ' mt-6'"
+      >
+        {{ isEditMode() ? labels.save : labels.create }}
+      </button>
+    }
+  </form>
+
+  @if (formError()) {
+    <p [class]="errorClass" role="alert">{{ formError() }}</p>
+  }
+  @if (formMessage()) {
+    <p [class]="successClass" role="status">{{ formMessage() }}</p>
+  }
+</div>

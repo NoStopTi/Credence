@@ -1,29 +1,41 @@
-<section class="relative overflow-hidden bg-text">
-  <img
-    src="/branding/hero-network.jpg"
-    alt=""
-    class="absolute inset-0 h-full w-full object-cover opacity-70"
-  />
-  <div class="absolute inset-0 bg-linear-to-t from-text via-text/70 to-text/40"></div>
+<!--
+  Hero: tinta da marca, halo teal e campo de partículas por cima. A ordem das camadas importa —
+  fundo, halo, partículas, conteúdo — para o texto ficar sempre legível e as linhas do efeito
+  aparecerem sobre o halo, não por baixo dele.
 
-  <div class="relative mx-auto max-w-5xl px-4 py-24 text-center sm:px-6 sm:py-32">
-    <h1 class="text-4xl font-bold tracking-tight text-white sm:text-5xl">
+  O wallpaper `hero-orbit.png` que ficava aqui saiu: ele já traz a assinatura "NO STOPTi"
+  desenhada dentro da imagem, e com a assinatura de verdade agora no topo do hero apareciam duas
+  logos na mesma tela, uma delas cortada. A arte da marca passou a vir só do `app-logo`, que é
+  nítido em qualquer tamanho, acompanha o tema e custa 100kB em vez de 800kB.
+
+  As cores vêm dos tokens `ink-*`, nunca de `text-white`/`bg-white/10` soltos — assim o hero
+  acompanha o tema de alto contraste como o resto da interface.
+-->
+<section class="relative isolate overflow-hidden bg-ink">
+  <div class="brand-hero-glow pointer-events-none absolute inset-0"></div>
+
+  <app-particle-field />
+
+  <div class="relative mx-auto max-w-5xl px-4 py-20 text-center sm:px-6 sm:py-32">
+    <app-logo variant="lockup" tone="ink" [height]="logoHeight" class="mx-auto block max-w-xs" />
+
+    <h1 class="mt-10 text-4xl font-bold tracking-tight text-ink-text sm:text-5xl">
       Identidade e acesso seguro para o seu produto
     </h1>
-    <p class="mx-auto mt-4 max-w-2xl text-lg text-white/85">
-      A No Stop TI cuida da camada de autenticação da sua aplicação: login protegido,
-      verificação em duas etapas e defesa contra invasão de conta, prontos desde o primeiro dia.
+    <p class="mx-auto mt-4 max-w-2xl text-lg text-ink-muted">
+      A No Stop TI cuida da camada de autenticação da sua aplicação: login protegido, verificação em
+      duas etapas e defesa contra invasão de conta, prontos desde o primeiro dia.
     </p>
     <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
       <a
         routerLink="/auth/register"
-        class="rounded-xl bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-hover"
+        class="rounded-xl bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-hover"
       >
         Criar conta gratuita
       </a>
       <a
         routerLink="/auth/login"
-        class="rounded-xl border border-white/30 bg-white/10 px-6 py-3 font-semibold text-white backdrop-blur hover:bg-white/20"
+        class="rounded-xl border border-ink-border bg-ink-soft px-6 py-3 font-semibold text-ink-text transition hover:bg-ink-raised"
       >
         Entrar
       </a>

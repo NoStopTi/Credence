@@ -59,7 +59,7 @@ public sealed class Handler(
             await unitOfWork.CommitAsync();
 
             return Result.Success(new Response(
-                user.Id, user.Email.Address, user.Name,
+                user.Id, user.Email.Address, user.Name.Value,
                 Token: null,
                 RequiresTwoFactor: true,
                 TwoFactorTemporaryToken: tempToken));
@@ -71,7 +71,7 @@ public sealed class Handler(
         await unitOfWork.CommitAsync();
 
         return Result.Success(new Response(
-            user.Id, user.Email.Address, user.Name,
+            user.Id, user.Email.Address, user.Name.Value,
             Token: new UserToken(jwtToken.AccessToken, jwtToken.RefreshToken, jwtToken.ExpiresAt),
             RequiresTwoFactor: false,
             TwoFactorTemporaryToken: null));

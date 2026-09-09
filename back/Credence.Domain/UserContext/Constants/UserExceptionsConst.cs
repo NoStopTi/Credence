@@ -29,4 +29,27 @@ public static class UserExceptionsConst
     public const string InvalidClientCredentials = "ClientId ou client secret inválidos.";
     public const string ClientInactive = "Este client foi revogado.";
     public const string PermissionNotAllowedForProvisioning = "Uma ou mais permissões solicitadas não podem ser concedidas via autoprovisionamento.";
+
+    // --- Value Objects de nome (Regra 5: a validação mora no V.O., a mensagem mora aqui) ---
+    public const string NameRequired = "O nome é obrigatório.";
+    public const string NameTooShort = "O nome deve ter pelo menos {0} caracteres.";
+    public const string NameTooLong = "O nome deve ter no máximo {0} caracteres.";
+    public const string RoleNameRequired = "O nome do papel é obrigatório.";
+    public const string RoleNameTooShort = "O nome do papel deve ter pelo menos {0} caracteres.";
+    public const string RoleNameTooLong = "O nome do papel deve ter no máximo {0} caracteres.";
+    public const string ClientNameRequired = "O nome do client é obrigatório.";
+    public const string ClientNameTooShort = "O nome do client deve ter pelo menos {0} caracteres.";
+    public const string ClientNameTooLong = "O nome do client deve ter no máximo {0} caracteres.";
+
+    // --- Gerenciamento de usuários, papéis e permissões ---
+    public const string CurrentPasswordInvalid = "A senha atual informada está incorreta.";
+    public const string NewPasswordSameAsCurrent = "A nova senha deve ser diferente da senha atual.";
+    public const string EmailAlreadyConfirmed = "O e-mail deste usuário já foi confirmado.";
+    public const string TwoFactorNotEnabledForUser = "Este usuário não possui autenticação de dois fatores ativada.";
+    public const string CannotDeleteOwnAccount = "Você não pode remover a própria conta.";
+    public const string CannotLockOwnAccount = "Você não pode bloquear a própria conta.";
+    public const string CannotRemoveOwnAdminRole = "Você não pode remover o próprio papel de administrador.";
+    public const string AdministratorRoleIsProtected = "O papel de administrador é protegido e não pode ser renomeado nem removido.";
+    public const string RoleInUse = "Este papel está atribuído a um ou mais usuários e não pode ser removido.";
+    public const string LastAdministratorCannotBeRemoved = "É necessário manter ao menos um usuário com o papel de administrador.";
 }

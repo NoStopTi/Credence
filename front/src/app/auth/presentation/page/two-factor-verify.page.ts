@@ -24,7 +24,8 @@ export class TwoFactorVerifyPage {
   /** Só chega aqui vindo do login com 2FA pendente (ver login.page.ts). */
   private readonly navigationState = history.state as Partial<TwoFactorNavigationState>;
 
-  protected readonly missingSession = !this.navigationState?.userId || !this.navigationState?.temporaryToken;
+  protected readonly missingSession =
+    !this.navigationState?.userId || !this.navigationState?.temporaryToken;
 
   protected readonly model = signal({ code: '' });
 

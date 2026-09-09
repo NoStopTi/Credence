@@ -1,5 +1,6 @@
 using Credence.Application.UserContext.Repositories.Abstractions;
 using Credence.Domain.UserContext.Entities;
+using Credence.Domain.UserContext.Enums;
 using Credence.Infrastructure.SharedContext.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,29 +35,46 @@ public sealed class UserRepository(AppDbContext context) : IUserRepository
         => await context.Users
             .AnyAsync(u => u.Email.Address == email.ToLowerInvariant(), cancellationToken);
 
+    public async Task<bool> ExistsByEmailAsync(string email, Guid excludingUserId, CancellationToken cancellationToken = default)
+        => await context.Users
+            .AnyAsync(u => u.Id != excludingUserId && u.Email.Address == email.ToLowerInvariant(), cancellationToken);
+
     public async Task AddAsync(User user, CancellationToken cancellationToken = default)
         => await context.Users.AddAsync(user, cancellationToken);
 
+    public void Remove(User user) => context.Users.Remove(user);
+
     public async Task<(IReadOnlyList<User> Items, int TotalCount)> SearchAsync(
-        string? search, int page, int pageSize, CancellationToken cancellationToken = default)
+        string? search, Guid? roleId, int page, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = context.Users.AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToLowerInvariant();
-            query = query.Where(u => u.Name.ToLower().Contains(term) || u.Email.Address.Contains(term));
+            query = query.Where(u => u.Name.Value.ToLower().Contains(term) || u.Email.Address.Contains(term));
         }
+
+        if (roleId is not null)
+            query = query.Where(u => u.Roles.Any(r => r.Id == roleId));
 
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
             .Include(u => u.Roles)
-            .OrderBy(u => u.Name)
+            .OrderBy(u => u.Name.Value)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
         return (items, totalCount);
     }
+
+    public async Task<int> CountActiveUsersWithPermissionAsync(
+        string permissionCode, Guid excludingUserId, CancellationToken cancellationToken = default)
+        => await context.Users
+            .Where(u => u.Id != excludingUserId
+                && u.Status == UserStatus.Active
+                && u.Roles.Any(r => r.Permissions.Any(p => p.Code == permissionCode)))
+            .CountAsync(cancellationToken);
 }

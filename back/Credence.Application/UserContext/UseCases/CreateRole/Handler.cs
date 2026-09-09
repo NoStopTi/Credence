@@ -30,6 +30,6 @@ public sealed class Handler(
         await roleRepository.AddAsync(role, cancellationToken);
         await unitOfWork.CommitAsync();
 
-        return Result.Success(new Response(role.Id, role.Name, [.. role.Permissions.Select(p => p.Code)]));
+        return Result.Success(new Response(role.Id, role.Name.Value, [.. role.Permissions.Select(p => p.Code)]));
     }
 }

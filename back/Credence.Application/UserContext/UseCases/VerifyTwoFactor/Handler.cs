@@ -33,7 +33,7 @@ public sealed class Handler(
         await unitOfWork.CommitAsync();
 
         return Result.Success(new Response(
-            user.Id, user.Email.Address, user.Name,
+            user.Id, user.Email.Address, user.Name.Value,
             new UserToken(jwtToken.AccessToken, jwtToken.RefreshToken, jwtToken.ExpiresAt)));
     }
 }

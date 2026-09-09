@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using Credence.Api.Extensions;
 using Credence.Application.SharedContext.Mediator;
 using Microsoft.AspNetCore.Mvc;
 using ClientCredentialsCommand = Credence.Application.UserContext.UseCases.ClientCredentialsLogin.Command;
@@ -89,14 +89,14 @@ public static class AuthEndpoints
     private static async Task<IResult> HandleSetup(
         HttpContext ctx, ISender sender, CancellationToken ct)
     {
-        var result = await sender.Send(new SetupQuery(GetUserId(ctx)), ct);
+        var result = await sender.Send(new SetupQuery(ctx.RequireUserId()), ct);
         return Results.Ok(result.Value);
     }
 
     private static async Task<IResult> HandleConfirm(
         [FromBody] ConfirmRequest req, HttpContext ctx, ISender sender, CancellationToken ct)
     {
-        await sender.Send(new ConfirmCommand(GetUserId(ctx), req.Secret, req.Code), ct);
+        await sender.Send(new ConfirmCommand(ctx.RequireUserId(), req.Secret, req.Code), ct);
         return Results.Ok(new { message = AuthEndpointConst.Messages.TwoFactorEnabled });
     }
 
@@ -110,14 +110,9 @@ public static class AuthEndpoints
     private static async Task<IResult> HandleDisable(
         [FromBody] DisableRequest req, HttpContext ctx, ISender sender, CancellationToken ct)
     {
-        await sender.Send(new DisableCommand(GetUserId(ctx), req.Code), ct);
+        await sender.Send(new DisableCommand(ctx.RequireUserId(), req.Code), ct);
         return Results.Ok(new { message = AuthEndpointConst.Messages.TwoFactorDisabled });
     }
-
-    private static Guid GetUserId(HttpContext ctx)
-        => Guid.Parse(ctx.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-            ?? ctx.User.FindFirst("sub")?.Value
-            ?? throw new UnauthorizedAccessException());
 
     private sealed record ConfirmRequest(string Secret, string Code);
     private sealed record DisableRequest(string Code);

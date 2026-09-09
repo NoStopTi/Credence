@@ -3,7 +3,10 @@ import { apiErrorStatus, extractApiErrorMessage } from './api-error';
 
 describe('api-error', () => {
   it('extractApiErrorMessage retorna a mensagem da API quando presente', () => {
-    const error = new HttpErrorResponse({ status: 409, error: { statusCode: 409, message: 'Já existe.' } });
+    const error = new HttpErrorResponse({
+      status: 409,
+      error: { statusCode: 409, message: 'Já existe.' },
+    });
     expect(extractApiErrorMessage(error)).toBe('Já existe.');
   });
 

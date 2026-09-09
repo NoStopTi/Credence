@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+using Credence.Application.SharedContext.Security;
 using Credence.Application.SharedContext.Repositories.Abstractions;
 using Credence.Application.SharedContext.Results;
 using Credence.Application.SharedContext.UseCases.Abstractions;
@@ -38,7 +38,7 @@ public sealed class Handler(
 
         var user = User.Create(request.Name, email, passwordHash, passwordExpiresAt);
 
-        var confirmationToken = GenerateSecureToken();
+        var confirmationToken = SecureTokenGenerator.Generate();
         var confirmationExpiresAt = DateTime.UtcNow.AddMinutes(_emailConfirmation.TokenExpirationMinutes);
         user.RequestEmailConfirmation(confirmationToken, confirmationExpiresAt);
 
@@ -47,19 +47,13 @@ public sealed class Handler(
 
         try
         {
-            await emailService.SendEmailConfirmationAsync(user.Email.Address, user.Name, confirmationToken, cancellationToken);
+            await emailService.SendEmailConfirmationAsync(user.Email.Address, user.Name.Value, confirmationToken, cancellationToken);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Failed to send confirmation email to {Email} for user {UserId}", user.Email.Address, user.Id);
         }
 
-        return Result.Success(new Response(user.Id, user.Email.Address, user.Name));
-    }
-
-    private static string GenerateSecureToken()
-    {
-        var bytes = RandomNumberGenerator.GetBytes(32);
-        return Convert.ToBase64String(bytes).Replace("+", "-").Replace("/", "_").TrimEnd('=');
+        return Result.Success(new Response(user.Id, user.Email.Address, user.Name.Value));
     }
 }

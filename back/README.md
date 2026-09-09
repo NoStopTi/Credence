@@ -67,6 +67,44 @@ Requer as migrations aplicadas (usa a mesma variável de ambiente da connection 
 dotnet ef database update --project Credence.Infrastructure --startup-project Credence.Api
 ```
 
+### Stack local em Docker
+
+`docker-compose-local.yaml` sobe `Credence.Api` + MySQL + o front Angular:
+
+```powershell
+docker network create nsti-local     # uma vez só — compartilhada com o stack do CustomerEmployeeAC
+docker compose -f docker-compose-local.yaml up -d --build
+# Front -> http://localhost:5371
+# API   -> http://localhost:5370   (health em /health)
+# MySQL -> localhost:3308          (schema DEV)
+docker compose -f docker-compose-local.yaml down      # -v também apaga o volume do banco
+```
+
+O front usa URL relativa (`API_BASE_URL` = `''`) e o nginx dele (`front/nginx.conf`) faz proxy de
+`/v1/` e `/health` para `credence-app` — nome do compose de homologação, que aqui existe como
+**alias de rede** do `credence-api-local`. Nada no front precisou mudar.
+
+A rede `nsti-local` existe porque o front do `CustomerEmployeeAC` chama esta API direto
+(login/2FA/refresh). Ver `nsti/customerEmployeeAC/docs/LOCAL_DOCKER.md`.
+
+O container recebe **só** `dev-credence-cs` (apontando para `credence-db-local`);
+`prod-credence-cs`/`homo-credence-cs` ficam de fora de propósito, porque
+`ResolveConnectionString()` prioriza prod > dev > homo e o valor de prod em `back/.env`
+aponta para o host de homologação.
+
+A API não roda migration no startup. Com o stack no ar, aplique a partir do host — a porta 3308
+é justamente a que `dev-credence-cs` já espera:
+
+```powershell
+dotnet ef database update --project Credence.Infrastructure --startup-project Credence.Api `
+  --connection "Server=localhost;Port=3308;Database=DEV;User=credence_prod;Password=<DB_USER_HOMO_PASS do .env>"
+```
+
+> `--connection` é necessário porque o `DesignTimeDbContextFactory` também prioriza
+> `prod-credence-cs`. Ele já **não** detecta mais a versão do servidor conectando no banco
+> (`MySqlServerVersion` fixo em 8.0.36, sobrescrevível por `credence__server__version`), então
+> gerar/aplicar migration não exige que o banco de maior prioridade esteja no ar.
+
 ## Documentação
 
 A arquitetura completa de autenticação/autorização — fluxos, catálogo de permissões,
@@ -80,5 +118,6 @@ repositório está em [`docs/AUDIT.md`](docs/AUDIT.md).
 
 | Migration | O que adiciona |
 |---|---|
-| `20260724003000_first` | schema completo inicial (`users`, `roles`, `permissions`, `clients` e tabelas de junção) + seed das 17 permissões do catálogo |
-| `20260724010000_AddIdentityAdminRole` | permissão `identity.admin` + papel `Administrator` (com todas as permissões) — ver runbook de bootstrap em `docs/ARCHITECTURE.md` |
+| `20260728202535_first` | schema completo inicial (`IAM_users`, `IAM_roles`, `IAM_permissions`, `IAM_clients` e tabelas de junção) + seed das 18 permissões do catálogo e do papel `Administrator` com todas elas — ver runbook de bootstrap em `docs/ARCHITECTURE.md` |
+| `20260804174216_AddClientsProvisionPermission` | permissão `clients.provision` (autoprovisionamento de client de agente de máquina) |
+| `20260908200316_AddCustomerEmployeeAcPermissions` | as 31 permissões das features novas da `CustomerEmployeeAC.Api` (`sales.*`, `services.*`, `financial_reports.view`, `it_assets.*`, `hardware_suppliers.*`, `transport_orders.*`, `technicians.*`, `technical_requests.*`, `company_customers.emit_nfse`), todas concedidas ao papel `Administrator` |

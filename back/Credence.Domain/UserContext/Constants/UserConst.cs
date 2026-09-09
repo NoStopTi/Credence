@@ -29,4 +29,27 @@ public static class UserConst
     {
         public const int MaxLength = 500;
     }
+
+    public static class RoleName
+    {
+        public const int MinLength = 2;
+        public const int MaxLength = 100;
+    }
+
+    public static class ClientName
+    {
+        public const int MinLength = 2;
+        public const int MaxLength = 100;
+    }
+
+    /// <summary>
+    /// Paginação da listagem administrativa de usuários. Fonte única compartilhada entre o
+    /// handler de ListUsers (que aplica o limite) e o endpoint (que aplica o default).
+    /// </summary>
+    public static class Paging
+    {
+        public const int DefaultPageSize = 20;
+        public const int MaxPageSize = 100;
+        public const int FirstPage = 1;
+    }
 }

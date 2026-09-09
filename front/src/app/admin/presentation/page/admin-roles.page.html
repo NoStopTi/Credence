@@ -1,161 +1,86 @@
-<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-  <h1 class="text-3xl font-semibold text-text">Administração de roles</h1>
+<div [class]="pageClass">
+  <h1 [class]="titleClass">{{ labels.title }}</h1>
 
-  <nav class="mt-4 flex gap-2 text-sm">
-    <a routerLink="/admin" class="rounded-xl px-3 py-2 font-medium text-text-muted hover:bg-bg-subtle"
-      >Usuários</a
-    >
-    <a routerLink="/admin/roles" class="rounded-xl bg-bg-subtle px-3 py-2 font-medium text-text"
-      >Roles</a
-    >
-    <a routerLink="/admin/clients" class="rounded-xl px-3 py-2 font-medium text-text-muted hover:bg-bg-subtle"
-      >Clients</a
-    >
-  </nav>
+  <app-admin-nav current="roles" />
+
+  <div class="mt-8 flex items-center justify-end">
+    <a [routerLink]="routes.newRole" [class]="primaryButtonClass">{{ labels.newRole }}</a>
+  </div>
 
   @if (loadError()) {
-    <p class="mt-4 rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
-      {{ loadError() }}
-    </p>
+    <p [class]="errorClass" role="alert">{{ loadError() }}</p>
+  }
+  @if (rowError()) {
+    <p [class]="errorClass" role="alert">{{ rowError() }}</p>
+  }
+  @if (rowMessage()) {
+    <p [class]="successClass" role="status">{{ rowMessage() }}</p>
   }
 
-  <section class="mt-8 rounded-2xl bg-bg-subtle p-6">
-    <h2 class="text-lg font-semibold text-text">Criar role</h2>
-    <form class="mt-4 space-y-4" (submit)="$event.preventDefault(); onCreate()">
-      <div>
-        <label for="roleName" class="mb-1 block text-sm font-medium text-text">Nome</label>
-        <input
-          id="roleName"
-          type="text"
-          [formField]="createForm.name"
-          class="w-full rounded-xl border border-border bg-bg px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-        />
-        @if (createForm.name().touched() && createForm.name().invalid()) {
-          <p class="mt-1 text-sm text-error">{{ createForm.name().errors()[0]?.message }}</p>
-        }
-      </div>
-
-      <div>
-        <span class="mb-2 block text-sm font-medium text-text">Permissões</span>
-        <div class="grid max-h-64 grid-cols-1 gap-2 overflow-y-auto rounded-xl border border-border bg-bg p-3 sm:grid-cols-2">
-          @for (permission of permissions(); track permission.code) {
-            <label class="flex items-start gap-2 text-sm text-text">
-              <input
-                type="checkbox"
-                [checked]="isPermissionSelected(permission.code)"
-                (change)="togglePermission(permission.code)"
-                class="mt-0.5"
-              />
-              <span>
-                <span class="block font-mono text-xs text-text-muted">{{ permission.code }}</span>
-                <span>{{ permission.description }}</span>
-              </span>
-            </label>
-          }
-        </div>
-      </div>
-
-      @if (createMessage()) {
-        <p class="rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-text">
-          {{ createMessage() }}
-        </p>
-      }
-      @if (createError()) {
-        <p class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
-          {{ createError() }}
-        </p>
-      }
-
-      <button
-        type="submit"
-        [disabled]="isLoading()"
-        class="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        Criar role
-      </button>
-    </form>
-  </section>
-
-  <section class="mt-6 rounded-2xl bg-bg-subtle p-6">
-    <h2 class="text-lg font-semibold text-text">Papéis do usuário</h2>
-
-    <div class="mt-4">
-      <label for="userPicker" class="mb-1 block text-sm font-medium text-text">Usuário</label>
-      <select
-        id="userPicker"
-        [value]="selectedUserId()"
-        (change)="onSelectUser($event)"
-        class="w-full rounded-xl border border-border bg-bg px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-      >
-        <option value="">Selecione um usuário...</option>
-        @for (user of users(); track user.id) {
-          <option [value]="user.id">{{ user.name }} — {{ user.email }}</option>
-        }
-      </select>
-    </div>
-
-    @if (selectedUser(); as user) {
-      <div class="mt-4 space-y-4">
-        <div>
-          <span class="mb-2 block text-sm font-medium text-text">Papéis atribuídos</span>
-          @if (user.roles.length > 0) {
-            <ul class="flex flex-wrap gap-2">
-              @for (role of user.roles; track role.id) {
-                <li class="flex items-center gap-2 rounded-full bg-bg px-3 py-1 text-sm text-text">
-                  {{ role.name }}
-                  <button
-                    type="button"
-                    [disabled]="isLoading()"
-                    (click)="removeRoleFromSelectedUser(role.id)"
-                    class="text-error hover:underline disabled:cursor-not-allowed disabled:opacity-60"
-                    [attr.aria-label]="'Remover ' + role.name"
-                  >
-                    ×
-                  </button>
-                </li>
+  <div class="mt-4 overflow-x-auto rounded-2xl bg-bg-subtle">
+    <table class="w-full min-w-[640px] text-left text-sm">
+      <thead>
+        <tr class="border-b border-border text-text-muted">
+          <th class="px-4 py-3 font-medium">{{ labels.columnName }}</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnPermissions }}</th>
+          <th class="px-4 py-3 font-medium">{{ labels.columnActions }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (role of roles(); track role.id) {
+          <tr class="border-b border-border/60 align-top last:border-0">
+            <td class="px-4 py-3 text-text">
+              {{ role.name }}
+              @if (isProtected(role)) {
+                <span [class]="neutralBadgeClass + ' ml-2'">{{ labels.protected }}</span>
               }
-            </ul>
-          } @else {
-            <p class="text-sm text-text-muted">Nenhum papel atribuído.</p>
-          }
-        </div>
-
-        <div class="flex flex-wrap items-end gap-2">
-          <div class="flex-1">
-            <label for="roleToAssign" class="mb-1 block text-sm font-medium text-text">Atribuir novo papel</label>
-            <select
-              id="roleToAssign"
-              [value]="roleToAssign()"
-              (change)="onSelectRoleToAssign($event)"
-              class="w-full rounded-xl border border-border bg-bg px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-            >
-              <option value="">Selecione um papel...</option>
-              @for (role of availableRolesForSelectedUser(); track role.id) {
-                <option [value]="role.id">{{ role.name }}</option>
+            </td>
+            <td class="px-4 py-3 text-text-muted">
+              {{ role.permissionCodes.length }} {{ labels.permissionCountSuffix }}
+            </td>
+            <td class="px-4 py-3">
+              @if (pendingDeleteId() === role.id) {
+                <div class="flex flex-col gap-2">
+                  <p class="max-w-xs text-xs text-error">{{ labels.deleteConfirm }}</p>
+                  <div class="flex gap-2">
+                    <button
+                      type="button"
+                      [disabled]="isLoading()"
+                      (click)="confirmDelete(role.id)"
+                      [class]="smallDangerButtonClass"
+                    >
+                      {{ labels.confirmDelete }}
+                    </button>
+                    <button type="button" (click)="cancelDelete()" [class]="smallButtonClass">
+                      {{ labels.cancelDelete }}
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <div class="flex flex-wrap gap-2">
+                  <a [routerLink]="roleLink(role.id)" [class]="smallButtonClass">
+                    {{ labels.edit }}
+                  </a>
+                  @if (!isProtected(role)) {
+                    <button
+                      type="button"
+                      [disabled]="isLoading()"
+                      (click)="requestDelete(role.id)"
+                      [class]="smallDangerButtonClass"
+                    >
+                      {{ labels.delete }}
+                    </button>
+                  }
+                </div>
               }
-            </select>
-          </div>
-          <button
-            type="button"
-            [disabled]="isLoading() || !roleToAssign()"
-            (click)="assignSelectedRole()"
-            class="rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Atribuir
-          </button>
-        </div>
-      </div>
-    }
-
-    @if (manageMessage()) {
-      <p class="mt-4 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-text">
-        {{ manageMessage() }}
-      </p>
-    }
-    @if (manageError()) {
-      <p class="mt-4 rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
-        {{ manageError() }}
-      </p>
-    }
-  </section>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="px-4 py-8 text-center text-text-muted">{{ labels.empty }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </div>

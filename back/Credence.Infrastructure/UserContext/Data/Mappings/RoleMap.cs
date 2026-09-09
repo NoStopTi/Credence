@@ -19,15 +19,24 @@ public sealed class RoleMap : IEntityTypeConfiguration<Role>
             .HasColumnName(RoleMapConst.Columns.Id)
             .ValueGeneratedNever();
 
-        builder.Property(x => x.Name)
-            .HasColumnName(RoleMapConst.Columns.Name)
-            .HasColumnType(RoleMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(RoleMapConst.Lengths.Name)
-            .IsRequired();
+        // Owned type pelo mesmo motivo de UserName (ver UserMap): o repositório compara
+        // r.Name.Value com a string recebida, e só o owned type é traduzível para SQL.
+        builder.OwnsOne(x => x.Name, name =>
+        {
+            name.Property(n => n.Value)
+                .HasColumnName(RoleMapConst.Columns.Name)
+                .HasColumnType(RoleMapConst.ColumnTypes.Varchar)
+                .HasMaxLength(RoleMapConst.Lengths.Name)
+                .IsRequired();
 
-        builder.HasIndex(x => x.Name)
-            .HasDatabaseName(RoleMapConst.Constraints.NameIndex)
-            .IsUnique();
+            name.HasIndex(n => n.Value)
+                .HasDatabaseName(RoleMapConst.Constraints.NameIndex)
+                .IsUnique();
+
+            name.HasData(RoleSeed.AdministratorRoleNameData);
+        });
+
+        builder.Navigation(x => x.Name).IsRequired();
 
         builder.HasData(RoleSeed.AdministratorRole);
 

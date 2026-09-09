@@ -25,7 +25,7 @@ public sealed class Handler(
 
         try
         {
-            await emailService.SendWelcomeAsync(user.Email.Address, user.Name, cancellationToken);
+            await emailService.SendWelcomeAsync(user.Email.Address, user.Name.Value, cancellationToken);
         }
         catch (Exception ex)
         {

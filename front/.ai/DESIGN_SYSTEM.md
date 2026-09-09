@@ -44,8 +44,8 @@ Paleta final da marca — **No Stop TI (verde-petróleo)** (ver `src/styles.css`
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--color-primary` | `#178A63` | Ação principal, links, foco de marca |
-| `--color-primary-hover` | `#0F6B4C` | Hover/active do primário |
+| `--color-primary` | `#228269` | Ação principal, links, foco de marca |
+| `--color-primary-hover` | `#1B6B55` | Hover/active do primário |
 | `--color-secondary` | `#64748B` | Ações secundárias, elementos de apoio |
 | `--color-success` | `#16A34A` | Confirmação, sucesso |
 | `--color-warning` | `#D97706` | Alerta, atenção, acento de marca (usar com moderação) |
@@ -56,11 +56,40 @@ Paleta final da marca — **No Stop TI (verde-petróleo)** (ver `src/styles.css`
 | `--color-text` | `#0F172A` | Texto principal |
 | `--color-text-muted` | `#64748B` | Texto auxiliar/legenda |
 
+> O primário era `#178A63` até 2026-09-09. Mudou para `#228269`, que é o verde amostrado no
+> próprio arquivo da logo (`site/NostopTi/public/assets/logo.png`, na letra "Ti") e já era o
+> primário do site público da marca. Os três produtos (site, Credence e CustomerEmployeeAC) usam
+> o mesmo valor agora — antes cada um tinha o seu verde. Contraste 4.7:1 com texto branco, então
+> segue válido como fundo de botão.
+
+#### Superfície escura da marca (`ink-*`)
+
+A moldura do produto (cabeçalho, rodapé) e todo hero de marca ficam sobre esta família, que é
+**sempre escura**: ela não acompanha o claro/escuro do sistema, porque é o fundo sobre o qual a
+logo e o campo de partículas foram desenhados. Só o tema de alto contraste a achata para
+branco/preto. Substitui o antigo `--color-hero-ink`, que era um token isolado só para o véu do
+hero da home.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--color-ink` | `#04110F` | Fundo da moldura e dos heroes |
+| `--color-ink-soft` | `#0A201C` | Superfície elevada sobre a tinta (hover, botão secundário) |
+| `--color-ink-raised` | `#0E2A25` | Segundo nível de elevação sobre a tinta |
+| `--color-ink-border` | `#17423B` | Bordas sobre a tinta |
+| `--color-ink-text` | `#E8FBF6` | Texto principal sobre a tinta |
+| `--color-ink-muted` | `#93B8B0` | Texto auxiliar sobre a tinta |
+| `--color-accent` | `#2ECFA3` | Acento sobre a tinta (só legível sobre fundo escuro) |
+| `--color-accent-hover` | `#59E2BD` | Hover do acento |
+| `--color-particle` | `#D6ECE4` | Partícula do campo de constelação |
+| `--color-particle-link` | `#7FD8BD` | Linha entre partículas |
+
 Regras:
 - Uma cor principal, uma secundária, três semânticas (sucesso/alerta/erro). Nada além disso sem justificativa.
 - Muito branco, muito espaço vazio — evitar interfaces "pesadas".
 - Todo par texto/fundo deve atingir contraste mínimo AA (ver §11).
 - Dark mode (quando aplicável) espelha os mesmos tokens semânticos com valores próprios — nunca `#000`/`#fff` puros.
+- Sobre a tinta, usar os tokens `ink-*`/`accent` — nunca `text-white` ou `bg-white/10`, que não acompanham o tema de alto contraste.
+- `--color-accent` só existe sobre fundo escuro; sobre superfície clara o token de marca é `--color-primary`.
 
 ### 3.2 Tipografia
 

@@ -13,6 +13,7 @@ import { ConfirmEmailUseCase } from '../use-cases/confirm-email.use-case';
 import { ConfirmTwoFactorUseCase } from '../use-cases/confirm-two-factor.use-case';
 import { DisableTwoFactorUseCase } from '../use-cases/disable-two-factor.use-case';
 import { LoginUseCase } from '../use-cases/login.use-case';
+import { LogoutUseCase } from '../use-cases/logout.use-case';
 import { RefreshSessionUseCase } from '../use-cases/refresh-session.use-case';
 import { RegisterUseCase } from '../use-cases/register.use-case';
 import { RequestPasswordResetUseCase } from '../use-cases/request-password-reset.use-case';
@@ -33,6 +34,7 @@ const REFRESH_TOKEN_STORAGE_KEY = 'credence.refreshToken';
 export class AuthFacade {
   private readonly registerUseCase = inject(RegisterUseCase);
   private readonly loginUseCase = inject(LoginUseCase);
+  private readonly logoutUseCase = inject(LogoutUseCase);
   private readonly confirmEmailUseCase = inject(ConfirmEmailUseCase);
   private readonly refreshSessionUseCase = inject(RefreshSessionUseCase);
   private readonly requestPasswordResetUseCase = inject(RequestPasswordResetUseCase);
@@ -124,7 +126,23 @@ export class AuthFacade {
     return this.disableTwoFactorUseCase.execute(code);
   }
 
-  logout(): void {
+  /**
+   * Encerra a sessão nos dois lados. A chamada ao servidor é best-effort: se ela falhar (rede
+   * caída, token já expirado), o estado local ainda precisa ser limpo — do contrário o usuário
+   * continuaria "logado" numa sessão que não existe mais.
+   */
+  async logout(): Promise<void> {
+    try {
+      await this.logoutUseCase.execute();
+    } catch {
+      // Ignorado de propósito: ver o comentário acima.
+    } finally {
+      this.clearSession();
+    }
+  }
+
+  /** Descarta apenas o estado local da sessão, sem chamar o servidor. */
+  clearSession(): void {
     this._session.set(null);
     this._accessToken.set(null);
     localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
@@ -141,7 +159,7 @@ export class AuthFacade {
       this.applyTokens(tokens);
       return tokens.accessToken;
     } catch {
-      this.logout();
+      this.clearSession();
       return null;
     }
   }

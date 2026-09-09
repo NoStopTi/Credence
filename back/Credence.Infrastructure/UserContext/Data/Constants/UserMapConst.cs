@@ -1,3 +1,5 @@
+using Credence.Domain.UserContext.Constants;
+
 namespace Credence.Infrastructure.UserContext.Data.Constants;
 
 public static class UserMapConst
@@ -44,10 +46,11 @@ public static class UserMapConst
 
     public static class Lengths
     {
-        public const int Name = 100;
-        public const int Email = 160;
+        /// <summary>O Domain é o dono do limite (regra 2): a coluna apenas o espelha.</summary>
+        public const int Name = UserConst.Name.MaxLength;
+        public const int Email = UserConst.Email.MaxLength;
         public const int PasswordHash = 256;
-        public const int LockReason = 500;
+        public const int LockReason = UserConst.LockReason.MaxLength;
         public const int TwoFactorSecret = 64;
         public const int Token = 128;
     }

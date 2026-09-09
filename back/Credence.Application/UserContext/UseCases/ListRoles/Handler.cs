@@ -11,7 +11,7 @@ public sealed class Handler(IRoleRepository roleRepository) : IQueryHandler<Quer
         var roles = await roleRepository.ListAllAsync(cancellationToken);
 
         var items = roles
-            .Select(r => new RoleItem(r.Id, r.Name, [.. r.Permissions.Select(p => p.Code)]))
+            .Select(r => new RoleItem(r.Id, r.Name.Value, [.. r.Permissions.Select(p => p.Code)]))
             .ToList();
 
         return Result.Success(new Response(items));

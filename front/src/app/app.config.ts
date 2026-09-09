@@ -13,6 +13,8 @@ import { AuthFacade } from './auth/application/facade/auth.facade';
 import { AUTH_REPOSITORY } from './auth/domain/repositories/auth.repository';
 import { HttpAuthRepository } from './auth/infrastructure/repositories/http-auth.repository';
 import { ADMIN_REPOSITORY } from './admin/domain/repositories/admin.repository';
+import { PROFILE_REPOSITORY } from './account/domain/repositories/profile.repository';
+import { HttpProfileRepository } from './account/infrastructure/repositories/http-profile.repository';
 import { HttpAdminRepository } from './admin/infrastructure/repositories/http-admin.repository';
 
 export const appConfig: ApplicationConfig = {
@@ -23,5 +25,6 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(AuthFacade).bootstrap()),
     { provide: AUTH_REPOSITORY, useClass: HttpAuthRepository },
     { provide: ADMIN_REPOSITORY, useClass: HttpAdminRepository },
+    { provide: PROFILE_REPOSITORY, useClass: HttpProfileRepository },
   ],
 };

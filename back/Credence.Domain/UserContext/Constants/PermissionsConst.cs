@@ -8,6 +8,12 @@ namespace Credence.Domain.UserContext.Constants;
 /// </summary>
 public static class PermissionsConst
 {
+    /// <summary>
+    /// Separador entre o grupo e a ação dentro de um código de permissão ("employees.view").
+    /// A listagem de permissões usa esta constante para derivar o grupo exibido na UI.
+    /// </summary>
+    public const char CodeGroupSeparator = '.';
+
     public static class Employees
     {
         public const string View = "employees.view";
@@ -31,6 +37,7 @@ public static class PermissionsConst
     {
         public const string View = "company_customers.view";
         public const string Create = "company_customers.create";
+        public const string EmitNfse = "company_customers.emit_nfse";
     }
 
     public static class Uploads
@@ -47,6 +54,73 @@ public static class PermissionsConst
     {
         public const string Manage = "aggregate_apps.manage";
         public const string Read = "aggregate_apps.read";
+    }
+
+    public static class Sales
+    {
+        public const string View = "sales.view";
+        public const string Create = "sales.create";
+        public const string Update = "sales.update";
+        public const string Delete = "sales.delete";
+    }
+
+    public static class Services
+    {
+        public const string View = "services.view";
+        public const string Create = "services.create";
+        public const string Update = "services.update";
+        public const string Delete = "services.delete";
+    }
+
+    public static class FinancialReports
+    {
+        public const string View = "financial_reports.view";
+    }
+
+    public static class ITAssets
+    {
+        public const string View = "it_assets.view";
+        public const string Create = "it_assets.create";
+        public const string Update = "it_assets.update";
+        public const string Delete = "it_assets.delete";
+
+        /// <summary>
+        /// Permissão à parte, mais restrita que <see cref="View"/>: revela a credencial de acesso
+        /// do ativo em texto puro. Só deve ser concedida a quem realmente precisa dela.
+        /// </summary>
+        public const string RevealPassword = "it_assets.reveal_password";
+    }
+
+    public static class HardwareSuppliers
+    {
+        public const string View = "hardware_suppliers.view";
+        public const string Create = "hardware_suppliers.create";
+        public const string Update = "hardware_suppliers.update";
+        public const string Delete = "hardware_suppliers.delete";
+    }
+
+    public static class TransportOrders
+    {
+        public const string View = "transport_orders.view";
+        public const string Create = "transport_orders.create";
+        public const string Update = "transport_orders.update";
+        public const string Delete = "transport_orders.delete";
+    }
+
+    public static class Technicians
+    {
+        public const string View = "technicians.view";
+        public const string Create = "technicians.create";
+        public const string Update = "technicians.update";
+        public const string Delete = "technicians.delete";
+    }
+
+    public static class TechnicalRequests
+    {
+        public const string View = "technical_requests.view";
+        public const string Create = "technical_requests.create";
+        public const string Update = "technical_requests.update";
+        public const string Delete = "technical_requests.delete";
     }
 
     /// <summary>
@@ -101,10 +175,41 @@ public static class PermissionsConst
         (Machines.Report, "Enviar relatório de hardware (uso por agente de máquina)"),
         (CompanyCustomers.View, "Visualizar clientes"),
         (CompanyCustomers.Create, "Cadastrar clientes"),
+        (CompanyCustomers.EmitNfse, "Emitir NFS-e para clientes"),
         (Uploads.Manage, "Gerenciar uploads de arquivos"),
         (Emails.Send, "Enviar e-mails"),
         (AggregateApps.Manage, "Gerenciar aplicativos agregados"),
         (AggregateApps.Read, "Consultar aplicativos agregados (uso por agente de máquina)"),
+        (Sales.View, "Visualizar vendas"),
+        (Sales.Create, "Cadastrar vendas"),
+        (Sales.Update, "Atualizar vendas"),
+        (Sales.Delete, "Remover vendas"),
+        (Services.View, "Visualizar atendimentos"),
+        (Services.Create, "Cadastrar atendimentos"),
+        (Services.Update, "Atualizar atendimentos"),
+        (Services.Delete, "Remover atendimentos"),
+        (FinancialReports.View, "Visualizar relatórios financeiros"),
+        (ITAssets.View, "Visualizar ativos de TI"),
+        (ITAssets.Create, "Cadastrar ativos de TI"),
+        (ITAssets.Update, "Atualizar ativos de TI"),
+        (ITAssets.Delete, "Remover ativos de TI"),
+        (ITAssets.RevealPassword, "Revelar a credencial de acesso de um ativo de TI em texto puro"),
+        (HardwareSuppliers.View, "Visualizar fornecedores de hardware"),
+        (HardwareSuppliers.Create, "Cadastrar fornecedores de hardware"),
+        (HardwareSuppliers.Update, "Atualizar fornecedores de hardware"),
+        (HardwareSuppliers.Delete, "Remover fornecedores de hardware"),
+        (TransportOrders.View, "Visualizar corridas de transporte"),
+        (TransportOrders.Create, "Cadastrar corridas de transporte"),
+        (TransportOrders.Update, "Atualizar corridas de transporte"),
+        (TransportOrders.Delete, "Remover corridas de transporte"),
+        (Technicians.View, "Visualizar técnicos de TI"),
+        (Technicians.Create, "Cadastrar técnicos de TI"),
+        (Technicians.Update, "Atualizar técnicos de TI"),
+        (Technicians.Delete, "Remover técnicos de TI"),
+        (TechnicalRequests.View, "Visualizar chamados técnicos"),
+        (TechnicalRequests.Create, "Abrir chamados técnicos"),
+        (TechnicalRequests.Update, "Atualizar chamados técnicos"),
+        (TechnicalRequests.Delete, "Remover chamados técnicos"),
         (Identity.Admin, "Administrar usuários, papéis e clients (superusuário do Credence)"),
         (Clients.Provision, "Autoprovisionar clients de agente de máquina (uso pelo instalador do Conductor.Ws)"),
     ];

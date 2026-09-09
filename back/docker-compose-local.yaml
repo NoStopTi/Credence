@@ -1,0 +1,96 @@
+# Stack LOCAL — Credence.Api + MySQL + front.
+#
+#   docker network create nsti-local          (uma vez só, compartilhada com o stack do CustomerEmployeeAC)
+#   docker compose -f docker-compose-local.yaml up -d --build
+#   docker compose -f docker-compose-local.yaml down          (add -v para apagar o banco)
+#
+# Variáveis vêm de back/.env, o mesmo arquivo já usado por docker-compose-homo.yaml.
+name: credence-local
+
+services:
+  credence-db:
+    image: mysql:8.0
+    container_name: credence-db-local
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${DB_USER_HOMO}
+      MYSQL_PASSWORD: ${DB_USER_HOMO_PASS}
+    ports:
+      # 3308 é a porta que dev-credence-cs (back/.env) já espera, então
+      # `dotnet ef database update` a partir do host funciona sem configuração extra.
+      - "3308:3306"
+    volumes:
+      - credence_mysql_local:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${DB_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - credence-local
+
+  credence-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: credence-api:local
+    container_name: credence-api-local
+    restart: unless-stopped
+    depends_on:
+      credence-db:
+        condition: service_healthy
+    ports:
+      - "5370:80"
+    environment:
+      # Local = DEV. prod-credence-cs e homo-credence-cs ficam AUSENTES do container de
+      # propósito: ResolveConnectionString() prioriza prod > dev > homo, e o valor de prod
+      # em back/.env aponta para o host de homologação.
+      dev-credence-cs: "Server=credence-db-local;Port=3306;Database=${MYSQL_DATABASE};User=${DB_USER_HOMO};Password=${DB_USER_HOMO_PASS}"
+      ASPNETCORE_URLS: "http://+:80"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      HOST_NAME: "credence-api-local"
+      # Precisa ser IDÊNTICO ao da CustomerEmployeeAC.Api, que valida o token que sai daqui.
+      Authentication__Jwt__SecretKey: ${Authentication__Jwt__SecretKey}
+      Email__SmtpHost: ${Email__SmtpHost}
+      Email__SmtpPort: ${Email__SmtpPort}
+      Email__SenderEmail: ${Email__SenderEmail}
+      Email__SenderName: ${Email__SenderName}
+      Email__Username: ${Email__Username}
+      Email__Password: ${Email__Password}
+      Email__UseSsl: ${Email__UseSsl}
+    networks:
+      credence-local:
+        # front/nginx.conf faz proxy_pass para "credence-app" (nome usado no compose de
+        # homologação). O alias evita ter que editar o nginx.conf só por causa do local.
+        aliases:
+          - credence-app
+      nsti-local:
+
+  credence-front:
+    build:
+      context: ../front
+      dockerfile: Dockerfile
+    image: credence-front:local
+    container_name: credence-front-local
+    restart: unless-stopped
+    depends_on:
+      - credence-api
+    ports:
+      - "5371:80"
+    networks:
+      - credence-local
+
+volumes:
+  credence_mysql_local:
+
+networks:
+  credence-local:
+    driver: bridge
+    name: credence-local
+  # Rede compartilhada com o stack do CustomerEmployeeAC, cujo front precisa alcançar esta API
+  # (login/2FA/refresh). Criada à parte: docker network create nsti-local
+  nsti-local:
+    external: true

@@ -14,7 +14,7 @@ public sealed class User : Entity, IAggregateRoot
 
     private User() : base(Guid.NewGuid()) { }
 
-    private User(Guid id, string name, Email email, string passwordHash, DateTime passwordExpiresAt)
+    private User(Guid id, UserName name, Email email, string passwordHash, DateTime passwordExpiresAt)
         : base(id)
     {
         Name = name;
@@ -25,7 +25,7 @@ public sealed class User : Entity, IAggregateRoot
         CreatedAt = DateTime.UtcNow;
     }
 
-    public string Name { get; private set; } = string.Empty;
+    public UserName Name { get; private set; } = null!;
     public Email Email { get; private set; } = null!;
     public string PasswordHash { get; private set; } = string.Empty;
     public UserStatus Status { get; private set; }
@@ -51,9 +51,44 @@ public sealed class User : Entity, IAggregateRoot
 
     public static User Create(string name, Email email, string passwordHash, DateTime passwordExpiresAt)
     {
-        var user = new User(Guid.NewGuid(), name, email, passwordHash, passwordExpiresAt);
-        user.RaiseDomainEvent(new UserCreatedEvent(user.Id, email.Address, name));
+        var userName = UserName.Create(name);
+        var user = new User(Guid.NewGuid(), userName, email, passwordHash, passwordExpiresAt);
+        user.RaiseDomainEvent(new UserCreatedEvent(user.Id, email.Address, userName.Value));
         return user;
+    }
+
+    /// <summary>Altera o nome de exibição. A validação vive em <see cref="UserName"/>.</summary>
+    public void Rename(string name) => Name = UserName.Create(name);
+
+    /// <summary>
+    /// Troca o e-mail de acesso. Como o e-mail é a credencial de login, a confirmação é
+    /// invalidada: o novo endereço precisa ser confirmado antes do próximo login, e a sessão
+    /// aberta com o endereço anterior deixa de valer.
+    /// </summary>
+    public void ChangeEmail(Email email)
+    {
+        if (Email == email)
+            return;
+
+        Email = email;
+        IsEmailConfirmed = false;
+        EmailConfirmationToken = null;
+        EmailConfirmationTokenExpiresAt = null;
+        RevokeRefreshToken();
+    }
+
+    /// <summary>
+    /// Confirma o e-mail sem exigir o link enviado por e-mail. Só deve ser usado por um
+    /// administrador, para destravar um usuário cuja caixa de entrada está inacessível.
+    /// </summary>
+    public void ConfirmEmailAdministratively()
+    {
+        if (IsEmailConfirmed)
+            throw new EmailAlreadyConfirmedException(UserExceptionsConst.EmailAlreadyConfirmed);
+
+        IsEmailConfirmed = true;
+        EmailConfirmationToken = null;
+        EmailConfirmationTokenExpiresAt = null;
     }
 
     public void RecordFailedLogin(int maxAttempts, int lockoutDurationMinutes)
@@ -84,11 +119,17 @@ public sealed class User : Entity, IAggregateRoot
         RaiseDomainEvent(new UserLoggedInEvent(Id, Email.Address));
     }
 
+    /// <summary>
+    /// Bloqueio manual por um administrador. Revoga também o refresh token: sem isso o
+    /// usuário bloqueado continuaria renovando o access token e navegando normalmente
+    /// até o token corrente expirar.
+    /// </summary>
     public void Lock(string reason)
     {
         Status = UserStatus.PermanentlyLocked;
         IsManuallyLocked = true;
         LockReason = reason;
+        RevokeRefreshToken();
         RaiseDomainEvent(new UserLockedEvent(Id, Email.Address, reason));
     }
 
@@ -106,6 +147,8 @@ public sealed class User : Entity, IAggregateRoot
         PasswordHash = newPasswordHash;
         PasswordExpiresAt = newExpiresAt;
         FailedLoginAttempts = 0;
+        PasswordResetToken = null;
+        PasswordResetTokenExpiresAt = null;
         RefreshToken = null;
         RefreshTokenExpiresAt = null;
     }
@@ -218,4 +261,24 @@ public sealed class User : Entity, IAggregateRoot
     }
 
     public void RemoveRole(Role role) => _roles.RemoveAll(r => r.Id == role.Id);
+
+    /// <summary>
+    /// Substitui todo o conjunto de papéis de uma vez. É o que a tela de edição de usuário
+    /// precisa: enviar o estado final desejado, em vez de uma sequência de assign/remove que
+    /// deixaria o usuário em um estado intermediário caso uma das chamadas falhasse.
+    /// </summary>
+    public void SetRoles(IEnumerable<Role> roles)
+    {
+        _roles.Clear();
+
+        foreach (var role in roles)
+            AssignRole(role);
+    }
+
+    /// <summary>Permissões efetivas: a união das permissões de todos os papéis do usuário.</summary>
+    public IReadOnlyList<string> EffectivePermissionCodes() =>
+        [.. _roles.SelectMany(role => role.Permissions).Select(permission => permission.Code).Distinct().Order()];
+
+    public bool HasPermission(string permissionCode) =>
+        _roles.Any(role => role.Permissions.Any(permission => permission.Code == permissionCode));
 }
