@@ -1,4 +1,4 @@
-# Design System — Credence Front
+# Design System — SkeletonApp Front
 
 Fonte da verdade visual do projeto. Qualquer componente, tela ou estilo gerado — por IA ou por humano — deve estar em conformidade com este documento antes de ser considerado pronto. Complementa [ROLE.md](ROLE.md) (quem você é) e [.ai/skills/ux-ui.md](skills/ux-ui.md) (como você trabalha).
 

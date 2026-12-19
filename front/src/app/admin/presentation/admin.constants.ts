@@ -25,7 +25,7 @@ export const ADMIN_ROUTE_SEGMENTS = {
 
 /**
  * Nome do papel semeado com todas as permissões.
- * Espelha back/Credence.Domain/UserContext/Constants/RoleConst.cs — keep both in sync.
+ * Espelha back/SkeletonApp.Domain/UserContext/Constants/RoleConst.cs — keep both in sync.
  */
 export const PROTECTED_ROLE_NAME = 'Administrator';
 
@@ -37,7 +37,7 @@ export const ADMIN_NAV_LABELS = {
 
 /**
  * Rótulos de UserStatus do backend.
- * Espelha back/Credence.Domain/UserContext/Enums/UserStatus.cs — keep both in sync.
+ * Espelha back/SkeletonApp.Domain/UserContext/Enums/UserStatus.cs — keep both in sync.
  */
 export const USER_STATUS = {
   active: 'Active',
@@ -53,7 +53,7 @@ export const USER_STATUS_LABELS: Readonly<Record<string, string>> = {
 
 /**
  * Limites de campo do backend.
- * Espelha back/Credence.Domain/UserContext/Constants/UserConst.cs — keep both in sync.
+ * Espelha back/SkeletonApp.Domain/UserContext/Constants/UserConst.cs — keep both in sync.
  */
 export const USER_FIELD_LIMITS = {
   nameMin: 2,

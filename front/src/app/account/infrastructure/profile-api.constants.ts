@@ -1,6 +1,6 @@
 /**
  * Caminhos da API de autoatendimento.
- * Espelha back/Credence.Api/Endpoints/ProfileEndpointConst.cs — keep both in sync.
+ * Espelha back/SkeletonApp.Api/Endpoints/ProfileEndpointConst.cs — keep both in sync.
  */
 export const PROFILE_API = {
   profile: '/v1/me',

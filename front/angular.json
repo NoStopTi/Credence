@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "credence": {
+    "skeleton-app": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -60,10 +60,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "credence:build:production"
+              "buildTarget": "skeleton-app:build:production"
             },
             "development": {
-              "buildTarget": "credence:build:development"
+              "buildTarget": "skeleton-app:build:development"
             }
           },
           "defaultConfiguration": "development"

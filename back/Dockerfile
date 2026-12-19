@@ -23,4 +23,4 @@ ENV ASPNETCORE_URLS=http://0.0.0.0:80
 EXPOSE 80
 
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "Credence.Api.dll"]
+ENTRYPOINT ["dotnet", "SkeletonApp.Api.dll"]

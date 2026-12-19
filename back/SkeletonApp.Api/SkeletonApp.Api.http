@@ -1,0 +1,6 @@
+@SkeletonApp.Api_HostAddress = http://localhost:5240
+
+GET {{SkeletonApp.Api_HostAddress}}/health
+Accept: application/json
+
+###

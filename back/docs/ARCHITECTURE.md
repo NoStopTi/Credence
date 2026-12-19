@@ -1,9 +1,9 @@
-# Arquitetura de Autenticação — Credence + CustomerEmployeeAC + Conductor
+# Arquitetura de Autenticação — SkeletonApp + CustomerEmployeeAC + Conductor
 
 Três repositórios independentes, sem qualquer referência de projeto entre si, compõem
 um único sistema de identidade e autorização:
 
-- **Credence** (`D:\Projects\credence\back`) — este repositório. Emite os tokens.
+- **SkeletonApp** (`D:\Projects\skeleton-app\back`) — este repositório. Emite os tokens.
 - **CustomerEmployeeAC.Api** (`D:\Projects\customerEmployeeAC`) — API de negócio, valida os tokens.
 - **Conductor.Ws** (`D:\Projects\conductor`) — serviço Windows instalado nas máquinas dos
   funcionários, consome a `CustomerEmployeeAC.Api` como cliente machine-to-machine.
@@ -16,7 +16,7 @@ flowchart LR
     subgraph Maquina
         CW["Conductor.Ws (Windows Service)"]
     end
-    FE -- "login e-mail/senha + 2FA" --> CR[Credence.Api]
+    FE -- "login e-mail/senha + 2FA" --> CR[SkeletonApp.Api]
     CW -- "client_credentials" --> CR
     CR -- "JWT HS256" --> FE
     CR -- "JWT HS256" --> CW
@@ -25,10 +25,10 @@ flowchart LR
     CE -. "valida assinatura/issuer/audience<br/>com o mesmo SecretKey, sem chamada de rede" .-> CR
 ```
 
-`CustomerEmployeeAC.Api` nunca chama a `Credence.Api` em tempo de requisição — ela valida o
+`CustomerEmployeeAC.Api` nunca chama a `SkeletonApp.Api` em tempo de requisição — ela valida o
 JWT localmente (mesma `SecretKey`/`Issuer`/`Audience` configurados nos dois lados).
 
-## Domínio (`Credence.Domain/UserContext`)
+## Domínio (`SkeletonApp.Domain/UserContext`)
 
 | Entidade | Papel |
 |---|---|
@@ -118,7 +118,7 @@ para usuário humano e para máquina.
 | `technical_requests.create` | Abrir chamados técnicos | Frontend |
 | `technical_requests.update` | Atualizar / agendar / mudar status de chamados | Frontend |
 | `technical_requests.delete` | Remover chamados técnicos | Frontend |
-| `identity.admin` | Superusuário do Credence (usuários, papéis, clients) | Frontend |
+| `identity.admin` | Superusuário do SkeletonApp (usuários, papéis, clients) | Frontend |
 | `clients.provision` | Autoprovisionar clients de agente de máquina | Instalador do Conductor.Ws |
 
 > ⚠️ Este catálogo é **duplicado manualmente** em
@@ -132,7 +132,7 @@ para usuário humano e para máquina.
 > removê-las exigiria uma migration destrutiva (`DELETE` em `IAM_permissions` e
 > `IAM_role_permissions`) sobre bancos já em uso. Remover só numa limpeza deliberada.
 
-## Referência de endpoints (`Credence.Api`)
+## Referência de endpoints (`SkeletonApp.Api`)
 
 | Método | Rota | Autenticação | Descrição |
 |---|---|---|---|
@@ -195,7 +195,7 @@ Quatro invariantes impedem que uma operação administrativa deixe o sistema sem
 - **Papel em uso**: remover uma role ainda atribuída a algum usuário é recusado (409) — a
   desatribuição precisa ser explícita, para que se veja quem perde permissões.
 
-Os endpoints sob `/v1/admin` exigem a policy `IdentityAdmin` (`Credence.Api/Authorization/AuthorizationPolicyConst.cs`),
+Os endpoints sob `/v1/admin` exigem a policy `IdentityAdmin` (`SkeletonApp.Api/Authorization/AuthorizationPolicyConst.cs`),
 que checa a claim `permission = identity.admin` no token. Antes desta correção, eles usavam
 apenas `.RequireAuthorization()` genérico — qualquer usuário autenticado podia criar roles,
 criar clients ou bloquear/desbloquear outros usuários. Ver runbook de bootstrap abaixo para
@@ -323,9 +323,9 @@ criar um client com `identity.admin` ou qualquer permissão fora dessa lista fec
 Código do lado `Conductor.Ws`: `Conductor.Shared/Workers/Auth/MachineProvisioningService.cs`
 (ver `D:\Projects\conductor\docs\AUTHENTICATION.md`).
 
-A URL da Credence.Api (`AccessTokenConst.CredenceBaseUrl`) **não é compilada no binário** —
-é lida de `C:\Users\Public\nsti_settings\settings\CredenceSettings.json`
-(`{ "CredenceBaseUrl": "http://host:porta/" }`) a cada renovação de token, com um valor padrão
+A URL da SkeletonApp.Api (`AccessTokenConst.SkeletonAppBaseUrl`) **não é compilada no binário** —
+é lida de `C:\Users\Public\nsti_settings\settings\SkeletonAppSettings.json`
+(`{ "SkeletonAppBaseUrl": "http://host:porta/" }`) a cada renovação de token, com um valor padrão
 como fallback se o arquivo não existir. Trocar de ambiente (docker local → VM de homologação →
 produção) é só editar esse arquivo e reiniciar o serviço, sem recompilar o MSI.
 
@@ -333,7 +333,7 @@ produção) é só editar esse arquivo e reiniciar o serviço, sem recompilar o 
 
 - `SecretKey` em `appsettings.json` é um placeholder **curto de propósito** (`"CHANGE_ME"`, menos
   de 32 caracteres) — em produção precisa vir de variável de ambiente/secret manager, e ser
-  **idêntica** nos dois lados (Credence emissor / CustomerEmployeeAC validador).
+  **idêntica** nos dois lados (SkeletonApp emissor / CustomerEmployeeAC validador).
   `DependencyInjection.ValidateJwtSecretKey` falha o startup se o valor efetivo tiver menos de 32
   caracteres, exatamente para forçar essa falha a ser **barulhenta** em vez de silenciosa.
   ⚠️ Isso não é só teórico: o placeholder já foi, em algum momento, uma string >= 32 caracteres
@@ -343,7 +343,7 @@ produção) é só editar esse arquivo e reiniciar o serviço, sem recompilar o 
   a validação de tamanho passava, o app subia normal, e ele assinava/validava tokens usando o
   **placeholder** silenciosamente — nenhum erro, nenhum log, só uma `CustomerEmployeeAC.Api`
   rejeitando todo token com "signature key was not found" sem pista nenhuma do motivo real. Se
-  esse tipo de sintoma aparecer de novo (tokens da Credence rejeitados por outro serviço mesmo
+  esse tipo de sintoma aparecer de novo (tokens da SkeletonApp rejeitados por outro serviço mesmo
   com o mesmo `SecretKey` no `.env`), a primeira coisa a conferir é se o nome da variável de
   ambiente dentro do container bate **exatamente** com `Authentication__Jwt__SecretKey` — usar
   `docker exec <container> printenv` não basta para descartar isso, o app pode estar caindo pro
@@ -355,7 +355,7 @@ produção) é só editar esse arquivo e reiniciar o serviço, sem recompilar o 
   sincronizado (NTP), senão tokens recém-emitidos podem ser rejeitados como expirados/ainda-não-válidos.
 - CORS é restrito por configuração (`Cors:AllowedOrigins`) — sem origens configuradas, nenhuma
   é liberada. Nunca configurar `AllowAnyOrigin`; a policy exige lista explícita de origens.
-- A connection string do MySQL vem de variável de ambiente (`prod-credence-cs` >
-  `dev-credence-cs` > `homo-credence-cs`, primeira definida vence) — ver `README.md`. Uma
-  versão anterior deste código só lia `dev-credence-cs`, o que faria a aplicação subir com
-  connection string vazia em homologação/produção; foi corrigido em `Credence.Infrastructure/DependencyInjection.cs`.
+- A connection string do MySQL vem de variável de ambiente (`prod-skeleton-app-cs` >
+  `dev-skeleton-app-cs` > `homo-skeleton-app-cs`, primeira definida vence) — ver `README.md`. Uma
+  versão anterior deste código só lia `dev-skeleton-app-cs`, o que faria a aplicação subir com
+  connection string vazia em homologação/produção; foi corrigido em `SkeletonApp.Infrastructure/DependencyInjection.cs`.

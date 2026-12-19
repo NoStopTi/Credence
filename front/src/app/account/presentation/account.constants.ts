@@ -22,7 +22,7 @@ export const ACCOUNT_NAV_LABELS = {
 
 /**
  * Limites de senha do backend.
- * Espelha back/Credence.Domain/UserContext/Constants/UserConst.cs — keep both in sync.
+ * Espelha back/SkeletonApp.Domain/UserContext/Constants/UserConst.cs — keep both in sync.
  */
 export const ACCOUNT_FIELD_LIMITS = {
   nameMin: 2,

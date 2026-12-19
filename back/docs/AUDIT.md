@@ -1,6 +1,6 @@
 # Auditoria de arquitetura e segurança — 2026-07-24
 
-Revisão completa de `D:\Projects\credence\back` (183 arquivos C#, ~5000 linhas): Domain,
+Revisão completa de `D:\Projects\skeleton-app\back` (183 arquivos C#, ~5000 linhas): Domain,
 Application, Infrastructure e Api. O objetivo foi avaliar a arquitetura, corrigir o que
 precisasse de ajuste e documentar o resultado. Este arquivo é o registro dessa revisão —
 consulte `ARCHITECTURE.md` para a documentação viva do sistema.
@@ -19,8 +19,8 @@ encontrados foram pontuais, não estruturais.
 ### Crítico
 
 - **Connection string do MySQL só lia uma variável de ambiente.**
-  `Credence.Infrastructure/DependencyInjection.cs` registrava o `DbContext` lendo apenas
-  `dev-credence-cs`, ignorando `prod-credence-cs`/`homo-credence-cs` — apesar de
+  `SkeletonApp.Infrastructure/DependencyInjection.cs` registrava o `DbContext` lendo apenas
+  `dev-skeleton-app-cs`, ignorando `prod-skeleton-app-cs`/`homo-skeleton-app-cs` — apesar de
   `DesignTimeDbContextFactory` (usado pelo `dotnet ef`) já checar as três variáveis
   corretamente. Resultado: a aplicação subiria com connection string vazia em homologação e
   produção. Havia inclusive uma segunda implementação da mesma lógica
@@ -33,7 +33,7 @@ encontrados foram pontuais, não estruturais.
   criar client) usavam `.RequireAuthorization()` genérico — qualquer usuário autenticado podia
   bloquear outros usuários ou emitir credenciais de máquina. Adicionada a permissão
   `identity.admin` (`PermissionsConst.Identity.Admin`), uma policy `IdentityAdmin`
-  (`Credence.Api/Authorization/AuthorizationPolicyConst.cs`) que exige essa claim, e os 6
+  (`SkeletonApp.Api/Authorization/AuthorizationPolicyConst.cs`) que exige essa claim, e os 6
   endpoints agora usam `.RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin)`. Um
   papel `Administrator` com todas as permissões do catálogo foi semeado via migration
   (`AddIdentityAdminRole`) para servir de base ao bootstrap manual do primeiro admin —
@@ -42,13 +42,13 @@ encontrados foram pontuais, não estruturais.
 ### Estrutural
 
 - **Pasta de migrations do EF Core corrompida.** Os únicos arquivos de migration existiam em
-  `Credence.Infrastructure/back/Credence.Infrastructure/Migrations/` e
-  `Credence.Infrastructure/back/Credence/Infrastructure/Migrations/` — evidência de que
-  `dotnet ef migrations add` foi rodado a partir do diretório errado (`D:\Projects\credence`
-  em vez de `D:\Projects\credence\back`), e o namespace gerado
-  (`Credence.Infrastructure.back.Credence.Infrastructure.Migrations`) refletia esse erro.
+  `SkeletonApp.Infrastructure/back/SkeletonApp.Infrastructure/Migrations/` e
+  `SkeletonApp.Infrastructure/back/SkeletonApp/Infrastructure/Migrations/` — evidência de que
+  `dotnet ef migrations add` foi rodado a partir do diretório errado (`D:\Projects\skeleton-app`
+  em vez de `D:\Projects\skeleton-app\back`), e o namespace gerado
+  (`SkeletonApp.Infrastructure.back.SkeletonApp.Infrastructure.Migrations`) refletia esse erro.
   Não havia pasta `Migrations/` de verdade. Arquivos movidos para
-  `Credence.Infrastructure/Migrations/`, namespace corrigido para `Credence.Infrastructure.Migrations`,
+  `SkeletonApp.Infrastructure/Migrations/`, namespace corrigido para `SkeletonApp.Infrastructure.Migrations`,
   pasta `back/` removida. (O `README.md` também documentava 3 migrations que não existiam
   fisicamente — corrigido para refletir a migration única que de fato existia.)
 
@@ -61,9 +61,9 @@ encontrados foram pontuais, não estruturais.
 
 ### Limpeza (dead code)
 
-- `Credence.Application/SharedContext/Configurations/AppSettings.cs` — estado estático mutável
+- `SkeletonApp.Application/SharedContext/Configurations/AppSettings.cs` — estado estático mutável
   para connection string que nada lia (ver bug crítico acima). Removido.
-- `Credence.Application/SharedContext/Configurations/JwtSettings.cs` — arquivo inteiro
+- `SkeletonApp.Application/SharedContext/Configurations/JwtSettings.cs` — arquivo inteiro
   comentado, com `namespace CustomerEmployeeAC.Api.Configurations` — conteúdo de outro
   repositório colado no lugar errado. Removido.
 - `AppExtensions.ExceptionHandler(this IApplicationBuilder)` e `ExceptionWrapper` — método
@@ -81,7 +81,7 @@ encontrados foram pontuais, não estruturais.
 
 ### Cobertura de testes
 
-- Não havia nenhum projeto de teste no repositório. Adicionado `Credence.Domain.Tests`
+- Não havia nenhum projeto de teste no repositório. Adicionado `SkeletonApp.Domain.Tests`
   (xUnit) cobrindo as regras de negócio do domínio — `Email` (validação/normalização),
   `User` (lockout, login, confirmação de e-mail, reset de senha, 2FA, papéis) e `Role`/`Client`
   (concessão de permissões, ativação). 29 testes, todos passando.
@@ -113,7 +113,7 @@ encontrados foram pontuais, não estruturais.
 
 ## Como isso foi validado
 
-- `dotnet build Credence.sln` — 0 erros, 0 avisos.
-- `dotnet test Credence.Domain.Tests` — 29/29 testes passando.
+- `dotnet build SkeletonApp.sln` — 0 erros, 0 avisos.
+- `dotnet test SkeletonApp.Domain.Tests` — 29/29 testes passando.
 - Migration validada via harness descartável (model build + geração de script SQL), descrito
   acima.

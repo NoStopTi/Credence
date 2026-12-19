@@ -1,6 +1,6 @@
 /**
  * Caminhos da API de administração.
- * Espelha back/Credence.Api/Endpoints/{AdminEndpointConst,RoleEndpointConst,ClientEndpointConst,
+ * Espelha back/SkeletonApp.Api/Endpoints/{AdminEndpointConst,RoleEndpointConst,ClientEndpointConst,
  * PermissionEndpointConst}.cs — keep both in sync.
  */
 export const ADMIN_API = {
