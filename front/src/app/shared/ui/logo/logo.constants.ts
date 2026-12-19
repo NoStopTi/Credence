@@ -1,29 +1,17 @@
+import { APP_IDENTITY } from '../../../core/config/app-identity.constants';
+
 /**
- * Artes e textos da marca No Stop TI. Fonte única — nem o caminho do arquivo nem o texto da
- * assinatura aparecem soltos em template.
- *
- * As duas artes vivem em `public/branding/` e foram recortadas das artes oficiais da marca com o
- * preto do fundo removido (canal alpha), então compõem sobre qualquer superfície escura. Elas são
- * teal luminoso: só funcionam sobre a família de tokens `ink-*`, nunca sobre fundo claro.
+ * Arte e textos do logo. Fonte única — nem o caminho do arquivo nem o texto aparecem soltos em
+ * template. Para trocar o símbolo, substitua o arquivo em `public/branding/` mantendo o nome.
  */
 export const LOGO_ASSETS = {
-  /** Só o globo. Proporção 206x180 — a largura é derivada da altura pedida. */
-  markSource: 'branding/logo-mark.png',
-  markAspectRatio: 206 / 180,
-
-  /** Assinatura completa: globo + "NO STOPTi" + "TECNOLOGIA DA INFORMAÇÃO". Proporção 770x280. */
-  lockupSource: 'branding/logo-lockup.png',
-  lockupAspectRatio: 770 / 280,
+  /** Só o símbolo. A largura é derivada da altura pedida. */
+  markSource: 'branding/logo-mark.svg',
+  markAspectRatio: 1,
 } as const;
 
-/**
- * Versão em texto da assinatura. Não é só acessibilidade: é o que aparece no tema de alto
- * contraste, onde a arte da marca (linhas finas claras sobre preto) seria ilegível.
- */
+/** O nome do sistema sai sempre em texto: nítido em qualquer tamanho e acompanha o tema. */
 export const LOGO_WORDMARK = {
-  lead: 'NO STOP',
-  accent: 'Ti',
-  tagline: 'Tecnologia da Informação',
+  name: APP_IDENTITY.name,
+  tagline: APP_IDENTITY.tagline,
 } as const;
-
-export const LOGO_ALT = 'No Stop TI — Tecnologia da Informação';

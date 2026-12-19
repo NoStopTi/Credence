@@ -1,4 +1,4 @@
-<app-auth-card title="Entrar" subtitle="Acesse sua conta No Stop TI.">
+<app-auth-card title="Entrar" subtitle="Acesse sua conta.">
   <form class="space-y-5" (submit)="$event.preventDefault(); onSubmit()">
     <div>
       <label for="email" class="mb-1 block text-sm font-medium text-text">E-mail</label>
@@ -42,7 +42,7 @@
     <button
       type="submit"
       [disabled]="isSubmitting()"
-      class="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+      class="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
     >
       {{ isSubmitting() ? 'Entrando...' : 'Entrar' }}
     </button>

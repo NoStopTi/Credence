@@ -20,8 +20,9 @@ import { RequestPasswordResetUseCase } from '../use-cases/request-password-reset
 import { ResetPasswordUseCase } from '../use-cases/reset-password.use-case';
 import { SetupTwoFactorUseCase } from '../use-cases/setup-two-factor.use-case';
 import { VerifyTwoFactorUseCase } from '../use-cases/verify-two-factor.use-case';
+import { STORAGE_PREFIX } from '../../../core/config/app-identity.constants';
 
-const REFRESH_TOKEN_STORAGE_KEY = 'credence.refreshToken';
+const REFRESH_TOKEN_STORAGE_KEY = `${STORAGE_PREFIX}.refreshToken`;
 
 /**
  * Fonte única de verdade da sessão no cliente. O access token vive só em

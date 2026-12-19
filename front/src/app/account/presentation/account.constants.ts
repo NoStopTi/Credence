@@ -87,7 +87,7 @@ export const ACCOUNT_INPUT_CLASS =
   'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30';
 
 export const ACCOUNT_PRIMARY_BUTTON_CLASS =
-  'inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white ' +
+  'inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary ' +
   'transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60';
 
 export const ACCOUNT_ERROR_CLASS =

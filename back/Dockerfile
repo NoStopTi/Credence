@@ -22,7 +22,5 @@ ENV ASPNETCORE_URLS=http://0.0.0.0:80
 # 🔓 Expõe a porta 80 do container
 EXPOSE 80
 
-#root@nostopti.vps-kinghost.net
-
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "Credence.Api.dll"]

@@ -1,6 +1,8 @@
+import { APP_IDENTITY } from '../../config/app-identity.constants';
+
 /** Texto de UI e classes do cabeçalho. Fonte única — nada de literal solto no template. */
 export const HEADER_LABELS = {
-  home: 'No Stop TI — página inicial',
+  home: `${APP_IDENTITY.name} — página inicial`,
   openMenu: 'Abrir menu de navegação',
   closeMenu: 'Fechar menu de navegação',
   greeting: 'Olá',
@@ -16,10 +18,8 @@ export const HEADER_LABELS = {
 export const MOBILE_MENU_ID = 'header-mobile-menu';
 
 /**
- * O cabeçalho usa a superfície escura da marca (`ink-*`), não o fundo claro do conteúdo: as artes
- * da logo são teal luminoso sobre preto e só assentam sobre fundo escuro. É também o que separa a
- * moldura do produto da área de conteúdo clara no meio, e o que faz o topo do site continuar o
- * hero da home em vez de cortá-lo com uma faixa branca.
+ * O cabeçalho usa a superfície escura (`ink-*`), não o fundo claro do conteúdo: é o que separa a
+ * moldura do sistema da área de conteúdo clara no meio.
  *
  * Alvo de toque de 44px (`min-h-11`) em todo elemento clicável — abaixo disso o erro de toque em
  * tela pequena cresce muito (DESIGN_SYSTEM.md §5).
@@ -35,7 +35,7 @@ export const HEADER_BUTTON_CLASS =
   'text-ink-text transition hover:bg-ink-soft';
 
 export const HEADER_PRIMARY_BUTTON_CLASS =
-  'flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white ' +
+  'flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary ' +
   'transition hover:bg-primary-hover';
 
 export const HEADER_ICON_BUTTON_CLASS =

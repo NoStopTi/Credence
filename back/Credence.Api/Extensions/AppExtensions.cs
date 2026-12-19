@@ -1,3 +1,5 @@
+using Credence.Application.UserContext.Settings;
+using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 
 namespace Credence.Api.Extensions;
@@ -9,9 +11,11 @@ public static class AppExtensions
     #region SCALAR_CONFIGURATION
     public static void AddMapScalarApiReference(this WebApplication app)
     {
+        var appName = app.Services.GetRequiredService<IOptions<AppIdentitySettings>>().Value.Name;
+
         app.MapScalarApiReference(options =>
         {
-            options.Title = "Credence API";
+            options.Title = $"{appName} API";
             options.Theme = ScalarTheme.Purple;
             options.DefaultHttpClient = new(ScalarTarget.CSharp, ScalarClient.HttpClient);
             options.Authentication = new ScalarAuthenticationOptions

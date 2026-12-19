@@ -16,6 +16,7 @@ public static class DependencyInjection
     {
         var assembly = typeof(DependencyInjection).Assembly;
 
+        services.Configure<AppIdentitySettings>(configuration.GetSection(AppIdentitySettings.SectionName));
         services.Configure<LoginPolicySettings>(configuration.GetSection(LoginPolicySettings.SectionName));
         services.Configure<PasswordResetSettings>(configuration.GetSection(PasswordResetSettings.SectionName));
         services.Configure<TwoFactorSettings>(configuration.GetSection(TwoFactorSettings.SectionName));

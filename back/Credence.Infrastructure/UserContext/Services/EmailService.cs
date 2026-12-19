@@ -1,4 +1,5 @@
 using Credence.Application.UserContext.Services.Abstractions;
+using Credence.Application.UserContext.Settings;
 using Credence.Infrastructure.UserContext.Settings;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -7,9 +8,12 @@ using MimeKit;
 
 namespace Credence.Infrastructure.UserContext.Services;
 
-public sealed class EmailService(IOptions<EmailSettings> emailOptions) : IEmailService
+public sealed class EmailService(
+    IOptions<EmailSettings> emailOptions,
+    IOptions<AppIdentitySettings> appIdentityOptions) : IEmailService
 {
     private readonly EmailSettings _settings = emailOptions.Value;
+    private readonly AppIdentitySettings _appIdentity = appIdentityOptions.Value;
 
     public async Task SendEmailConfirmationAsync(string toEmail, string toName, string confirmationToken, CancellationToken cancellationToken = default)
         => await SendAsync(toEmail, toName,
@@ -25,7 +29,7 @@ public sealed class EmailService(IOptions<EmailSettings> emailOptions) : IEmailS
 
     public async Task SendWelcomeAsync(string toEmail, string toName, CancellationToken cancellationToken = default)
         => await SendAsync(toEmail, toName,
-            EmailServiceConst.Subjects.Welcome,
+            string.Format(EmailServiceConst.Subjects.Welcome, _appIdentity.Name),
             string.Format(EmailServiceConst.Bodies.Welcome, toName),
             cancellationToken);
 

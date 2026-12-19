@@ -40,56 +40,23 @@ Nunca mais de uma ação primária por seção (ver §7 Botões).
 
 ### 3.1 Cor
 
-Paleta final da marca — **No Stop TI (verde-petróleo)** (ver `src/styles.css` para os valores de dark mode também):
+Os valores vivem só em `src/theme.css` (claro, escuro e alto contraste). Este documento não os repete.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--color-primary` | `#228269` | Ação principal, links, foco de marca |
-| `--color-primary-hover` | `#1B6B55` | Hover/active do primário |
-| `--color-secondary` | `#64748B` | Ações secundárias, elementos de apoio |
-| `--color-success` | `#16A34A` | Confirmação, sucesso |
-| `--color-warning` | `#D97706` | Alerta, atenção, acento de marca (usar com moderação) |
-| `--color-error` | `#DC2626` | Erro, ação destrutiva |
-| `--color-bg` | `#FFFFFF` | Fundo padrão |
-| `--color-bg-subtle` | `#F8FAFC` | Fundo de seções/cards secundários |
-| `--color-border` | `#E2E8F0` | Bordas discretas |
-| `--color-text` | `#0F172A` | Texto principal |
-| `--color-text-muted` | `#64748B` | Texto auxiliar/legenda |
+| Token | Uso |
+|---|---|
+| `--color-primary` / `-hover` | Ação principal, links, foco |
+| `--color-on-primary` | Texto e ícone sobre fundo `bg-primary` |
+| `--color-secondary` | Ações secundárias, elementos de apoio |
+| `--color-success` / `-warning` / `-error` | Confirmação, atenção, erro ou ação destrutiva |
+| `--color-bg` / `-bg-subtle` | Fundo padrão e de seções/cards secundários |
+| `--color-border` | Bordas discretas |
+| `--color-text` / `-text-muted` | Texto principal e auxiliar |
+| `--color-ink` / `-soft` / `-raised` / `-border` | Superfície escura (cabeçalho, rodapé, autenticação) |
+| `--color-ink-text` / `-muted` | Texto sobre a superfície escura |
+| `--color-accent` / `-hover` | Acento, só sobre a superfície escura; no fundo claro use `--color-primary` |
+| `--color-particle` / `-link` | Campo de partículas |
 
-> O primário era `#178A63` até 2026-09-09. Mudou para `#228269`, que é o verde amostrado no
-> próprio arquivo da logo (`site/NostopTi/public/assets/logo.png`, na letra "Ti") e já era o
-> primário do site público da marca. Os três produtos (site, Credence e CustomerEmployeeAC) usam
-> o mesmo valor agora — antes cada um tinha o seu verde. Contraste 4.7:1 com texto branco, então
-> segue válido como fundo de botão.
-
-#### Superfície escura da marca (`ink-*`)
-
-A moldura do produto (cabeçalho, rodapé) e todo hero de marca ficam sobre esta família, que é
-**sempre escura**: ela não acompanha o claro/escuro do sistema, porque é o fundo sobre o qual a
-logo e o campo de partículas foram desenhados. Só o tema de alto contraste a achata para
-branco/preto. Substitui o antigo `--color-hero-ink`, que era um token isolado só para o véu do
-hero da home.
-
-| Token | Valor | Uso |
-|---|---|---|
-| `--color-ink` | `#04110F` | Fundo da moldura e dos heroes |
-| `--color-ink-soft` | `#0A201C` | Superfície elevada sobre a tinta (hover, botão secundário) |
-| `--color-ink-raised` | `#0E2A25` | Segundo nível de elevação sobre a tinta |
-| `--color-ink-border` | `#17423B` | Bordas sobre a tinta |
-| `--color-ink-text` | `#E8FBF6` | Texto principal sobre a tinta |
-| `--color-ink-muted` | `#93B8B0` | Texto auxiliar sobre a tinta |
-| `--color-accent` | `#2ECFA3` | Acento sobre a tinta (só legível sobre fundo escuro) |
-| `--color-accent-hover` | `#59E2BD` | Hover do acento |
-| `--color-particle` | `#D6ECE4` | Partícula do campo de constelação |
-| `--color-particle-link` | `#7FD8BD` | Linha entre partículas |
-
-Regras:
-- Uma cor principal, uma secundária, três semânticas (sucesso/alerta/erro). Nada além disso sem justificativa.
-- Muito branco, muito espaço vazio — evitar interfaces "pesadas".
 - Todo par texto/fundo deve atingir contraste mínimo AA (ver §11).
-- Dark mode (quando aplicável) espelha os mesmos tokens semânticos com valores próprios — nunca `#000`/`#fff` puros.
-- Sobre a tinta, usar os tokens `ink-*`/`accent` — nunca `text-white` ou `bg-white/10`, que não acompanham o tema de alto contraste.
-- `--color-accent` só existe sobre fundo escuro; sobre superfície clara o token de marca é `--color-primary`.
 
 ### 3.2 Tipografia
 
@@ -210,10 +177,10 @@ Todo componente visual é reutilizável e vive em `presentation/components/` da 
 
 Este projeto usa **Tailwind CSS v4** — configuração via CSS (`@theme` em `src/styles.css`), **nunca** `tailwind.config.js` nem diretivas `@tailwind base/components/utilities` (isso é v3 e quebra o build v4). Ver [tailwind-css.md](../.agents/skills/angular-developer/references/tailwind-css.md).
 
-- Tokens deste documento (§3.1) declarados em `@theme { --color-primary: #178A63; ... }` — o Tailwind v4 gera automaticamente as classes utilitárias (`bg-primary`, `text-primary`, `border-primary` etc.). Nunca hexadecimais soltos direto na classe (`bg-[#178A63]`), sempre o token semântico.
+- Tokens deste documento (§3.1) declarados em `@theme { --color-primary: ...; }` — o Tailwind v4 gera automaticamente as classes utilitárias (`bg-primary`, `text-primary`, `border-primary` etc.). Nunca hexadecimais soltos direto na classe (`bg-[#...]`), sempre o token semântico.
 - Espaçamento e raio de borda **não** têm tokens customizados — a escala padrão do Tailwind (`p-1`…`p-20`, `rounded-sm`…`rounded-2xl`) já corresponde à escala de 8px e aos raios de §3.4; use as classes padrão diretamente.
-- Fonte: `--font-sans: 'Inter', ...` em `@theme`, aplicada globalmente via `body { font-family: var(--font-sans); }`.
-- Dark mode: mesmos tokens redefinidos dentro de `@media (prefers-color-scheme: dark) { :root { ... } }` no mesmo `styles.css` — nunca uma segunda folha de estilos paralela.
+- Fonte: `--font-sans: 'Inter', ...` em `@theme` (`theme.css`), aplicada globalmente via `body { font-family: var(--font-sans); }`.
+- Dark mode: mesmos tokens redefinidos dentro de `@media (prefers-color-scheme: dark) { :root { ... } }` no mesmo `theme.css` — nunca uma segunda folha de tokens paralela.
 - Componentes Angular consomem as classes utilitárias no template; estilos verdadeiramente específicos do componente (que não se repetem) ficam no `styles`/`styleUrl` do componente, respeitando [css.rules.md](rules/css.rules.md).
 - Nunca duplicar um valor de cor fora da escala de tokens — se precisar de uma cor nova, ela entra no `@theme`, não numa classe arbitrária isolada.
 

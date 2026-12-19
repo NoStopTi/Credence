@@ -6,7 +6,7 @@ public static class EmailServiceConst
     {
         public const string EmailConfirmation = "Confirme seu e-mail";
         public const string PasswordReset = "Redefinição de senha";
-        public const string Welcome = "Bem-vindo ao Credence!";
+        public const string Welcome = "Bem-vindo ao {0}!";
     }
 
     public static class Bodies

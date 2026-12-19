@@ -1,3 +1,5 @@
+using Credence.Application.UserContext.Settings;
+using Microsoft.Extensions.Options;
 using Microsoft.OpenApi.Models;
 
 namespace Credence.Api.Extensions;
@@ -11,9 +13,12 @@ public static class DocumentationExtension
         {
             options.AddDocumentTransformer((document, context, ct) =>
             {
+                var appName = context.ApplicationServices
+                    .GetRequiredService<IOptions<AppIdentitySettings>>().Value.Name;
+
                 document.Info = new OpenApiInfo
                 {
-                    Title = "Credence API",
+                    Title = $"{appName} API",
                     Version = "v1",
                     Description = "API de autenticação e gerenciamento de usuários"
                 };

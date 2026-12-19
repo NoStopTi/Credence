@@ -70,7 +70,7 @@ describe('AuthFacade', () => {
   });
 
   it('bootstrap restaura a sessão via refresh quando há token salvo', async () => {
-    localStorage.setItem('credence.refreshToken', 'old-refresh');
+    localStorage.setItem('skeleton-app.refreshToken', 'old-refresh');
     refreshSessionUseCase.execute.mockResolvedValue({
       accessToken: ACCESS_TOKEN,
       refreshToken: 'new-refresh',
@@ -87,7 +87,7 @@ describe('AuthFacade', () => {
       name: 'Ana',
       permissions: [],
     });
-    expect(localStorage.getItem('credence.refreshToken')).toBe('new-refresh');
+    expect(localStorage.getItem('skeleton-app.refreshToken')).toBe('new-refresh');
   });
 
   it('login aplica a sessão quando não há 2FA', async () => {
@@ -152,18 +152,18 @@ describe('AuthFacade', () => {
 
     expect(facade.isAuthenticated()).toBe(false);
     expect(facade.getAccessToken()).toBeNull();
-    expect(localStorage.getItem('credence.refreshToken')).toBeNull();
+    expect(localStorage.getItem('skeleton-app.refreshToken')).toBeNull();
   });
 
   it('refreshAccessToken faz logout e retorna null quando o refresh falha', async () => {
-    localStorage.setItem('credence.refreshToken', 'bad-refresh');
+    localStorage.setItem('skeleton-app.refreshToken', 'bad-refresh');
     refreshSessionUseCase.execute.mockRejectedValue(new Error('401'));
 
     const result = await facade.refreshAccessToken();
 
     expect(result).toBeNull();
     expect(facade.isAuthenticated()).toBe(false);
-    expect(localStorage.getItem('credence.refreshToken')).toBeNull();
+    expect(localStorage.getItem('skeleton-app.refreshToken')).toBeNull();
   });
 
   it('refreshAccessToken retorna null sem tentar chamar a API quando não há refresh token', async () => {

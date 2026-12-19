@@ -1,14 +1,16 @@
+import { STORAGE_PREFIX } from '../../core/config/app-identity.constants';
+
 /**
  * Temas selecionáveis. Os valores de cor não ficam aqui: vivem como tokens do Design System em
- * `src/styles.css` (`@theme` do Tailwind v4), e este arquivo guarda apenas os identificadores e o
+ * `src/theme.css` (`@theme` do Tailwind v4), e este arquivo guarda apenas os identificadores e o
  * texto de UI usados para trocar de tema.
  */
-export const THEME_STORAGE_KEY = 'nsti.theme';
+export const THEME_STORAGE_KEY = `${STORAGE_PREFIX}.theme`;
 
 export const THEME_ATTRIBUTE = 'data-theme';
 
 export const THEMES = {
-  /** Paleta da marca No Stop TI, acompanhando claro/escuro do sistema. */
+  /** Paleta padrão, acompanhando claro/escuro do sistema. */
   brand: 'brand',
   /**
    * Alto contraste para monitores antigos/limitados (VGA, baixa profundidade de cor): poucas
@@ -26,7 +28,7 @@ export const THEME_LABELS: Readonly<Record<ThemeId, string>> = {
 
 export const THEME_TOGGLE_LABEL = 'Alternar tema';
 
-/** Mesmo botão, as duas superfícies em que ele aparece: moldura escura da marca e fundo claro. */
+/** Mesmo botão, as duas superfícies em que ele aparece: moldura escura e fundo claro. */
 export const THEME_TOGGLE_INK_CLASS =
   'flex min-h-11 items-center rounded-xl border border-ink-border px-3 text-sm font-medium ' +
   'text-ink-text transition hover:bg-ink-soft';
