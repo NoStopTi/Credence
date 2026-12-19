@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
+import { DateBrPipe } from '../../../shared/pipes/date-br.pipe';
+import { DateTimeBrPipe } from '../../../shared/pipes/date-time-br.pipe';
 import {
   form,
   FormField,
@@ -38,7 +39,7 @@ import {
 @Component({
   selector: 'app-profile-page',
   standalone: true,
-  imports: [FormField, DatePipe],
+  imports: [FormField, DateBrPipe, DateTimeBrPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile.page.html',
 })

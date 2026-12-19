@@ -197,7 +197,7 @@ Todo código de frontend Angular, templates, pipes, services, formulários, test
 
 > Convivência com as regras 1, 2 e 6: identificadores em inglês; o texto visível ao usuário é sempre pt-BR; formatos (`'dd/MM/yyyy'`, `'America/Sao_Paulo'`, `'pt-BR'`, `'BRL'`) são valores estáticos e vivem em `*.constants.ts`, nunca soltos nos pipes e services.
 >
-> Os helpers desta regra **ainda não existem** no projeto: crie-os no primeiro uso.
+> Os helpers desta regra **já existem** no projeto (seção 10.8): use-os, não crie outros. Formatos, locale e fuso estão em `front/src/app/core/config/locale.constants.ts`.
 
 ### 10.1 Idioma
 
@@ -327,98 +327,22 @@ export const appConfig: ApplicationConfig = {
 
 ### 10.8 Helpers obrigatórios (Angular)
 
-**`TimezoneService`** — conversão para America/Sao_Paulo (`src/app/core/services/timezone.service.ts`):
+Os caminhos são relativos a `front/src/app/`. O código é a referência; não o copie para cá.
 
-```ts
-import { Injectable } from '@angular/core';
+| Helper | Arquivo | Para quê |
+|---|---|---|
+| `TimezoneService` | `core/services/timezone.service.ts` | `toBrasilia`, `now` e o deslocamento (`offset`) do instante |
+| `BrlPipe` (`brl`) | `shared/pipes/brl.pipe.ts` | moeda em `R$ 0,00` |
+| `DateBrPipe` (`dateBr`) | `shared/pipes/date-br.pipe.ts` | `dd/MM/yyyy` |
+| `DateTimeBrPipe` (`dateTimeBr`) | `shared/pipes/date-time-br.pipe.ts` | `dd/MM/yyyy HH:mm` |
 
-@Injectable({ providedIn: 'root' })
-export class TimezoneService {
-  private readonly tz = 'America/Sao_Paulo';
-
-  /** Retorna um Date ajustado para America/Sao_Paulo */
-  toBrasilia(value: Date | string): Date {
-    const d = typeof value === 'string' ? new Date(value) : value;
-    const wallClock = d.toLocaleString('en-US', { timeZone: this.tz });
-    return new Date(wallClock);
-  }
-
-  /** Retorna Date de agora no fuso do projeto */
-  now(): Date {
-    return this.toBrasilia(new Date());
-  }
-}
-```
-
-**`BrlPipe`** — moeda em `R$ 0,00` (`src/app/shared/pipes/brl.pipe.ts`):
-
-```ts
-import { Pipe, PipeTransform } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
-
-@Pipe({ name: 'brl', standalone: true })
-export class BrlPipe implements PipeTransform {
-  private currencyPipe = new CurrencyPipe('pt-BR');
-
-  transform(value: number | string | null | undefined): string {
-    const n = Number(value ?? 0);
-    return (
-      this.currencyPipe.transform(n, 'BRL', 'symbol', '1.2-2', 'pt-BR') ??
-      'R$ 0,00'
-    );
-  }
-}
-```
-
-**`DateBrPipe`** — data em `dd/MM/yyyy` (`src/app/shared/pipes/date-br.pipe.ts`):
-
-```ts
-import { Pipe, PipeTransform, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { TimezoneService } from '../../core/services/timezone.service';
-
-@Pipe({ name: 'dateBr', standalone: true })
-export class DateBrPipe implements PipeTransform {
-  private datePipe = new DatePipe('pt-BR');
-  private tz = inject(TimezoneService);
-
-  transform(value: Date | string | null | undefined): string {
-    if (!value) return '';
-    return this.datePipe.transform(this.tz.toBrasilia(value), 'dd/MM/yyyy') ?? '';
-  }
-}
-```
-
-**`DateTimeBrPipe`** — data + hora em `dd/MM/yyyy HH:mm` (`src/app/shared/pipes/date-time-br.pipe.ts`):
-
-```ts
-import { Pipe, PipeTransform, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { TimezoneService } from '../../core/services/timezone.service';
-
-@Pipe({ name: 'dateTimeBr', standalone: true })
-export class DateTimeBrPipe implements PipeTransform {
-  private datePipe = new DatePipe('pt-BR');
-  private tz = inject(TimezoneService);
-
-  transform(value: Date | string | null | undefined): string {
-    if (!value) return '';
-    return (
-      this.datePipe.transform(
-        this.tz.toBrasilia(value),
-        'dd/MM/yyyy HH:mm'
-      ) ?? ''
-    );
-  }
-}
-```
-
-Uso no template:
+`LOCALE_ID` e `registerLocaleData` ficam em `app.config.ts`. A API manda as datas em UTC, com `Z`
+(`UtcDateTimeConverter` no `AppDbContext`): uma data sem marca de fuso seria lida como hora local.
 
 ```html
-<p>Total: {{ pedido.total | brl }}</p>
-<p>Data: {{ pedido.criadoEm | dateBr }}</p>
-<p>Última atualização: {{ pedido.atualizadoEm | dateTimeBr }}</p>
+<p>Total: {{ order.total | brl }}</p>
+<p>Data: {{ order.createdAt | dateBr }}</p>
+<p>Última atualização: {{ order.updatedAt | dateTimeBr }}</p>
 ```
 
 ### 10.9 Testes obrigatórios

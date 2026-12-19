@@ -7,8 +7,8 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { DateTimeBrPipe } from '../../../shared/pipes/date-time-br.pipe';
 import {
   email,
   form,
@@ -51,7 +51,7 @@ import {
 @Component({
   selector: 'app-admin-user-form-page',
   standalone: true,
-  imports: [RouterLink, FormField, DatePipe, AdminNavComponent],
+  imports: [RouterLink, FormField, DateTimeBrPipe, AdminNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-user-form.page.html',
 })

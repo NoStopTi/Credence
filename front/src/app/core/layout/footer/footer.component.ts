@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { APP_IDENTITY } from '../../config/app-identity.constants';
+import { TimezoneService } from '../../services/timezone.service';
 import { LogoComponent } from '../../../shared/ui/logo/logo.component';
 
 @Component({
@@ -39,5 +40,5 @@ import { LogoComponent } from '../../../shared/ui/logo/logo.component';
 })
 export class FooterComponent {
   protected readonly identity = APP_IDENTITY;
-  protected readonly year = new Date().getFullYear();
+  protected readonly year = inject(TimezoneService).now().getFullYear();
 }

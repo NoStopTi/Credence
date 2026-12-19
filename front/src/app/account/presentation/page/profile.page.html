@@ -66,7 +66,7 @@
         <div>
           <dt class="text-text-muted">{{ labels.passwordExpiresLabel }}</dt>
           <dd class="text-text">
-            {{ me.passwordExpiresAt | date: 'dd/MM/yyyy' }}
+            {{ me.passwordExpiresAt | dateBr }}
             @if (me.isPasswordExpired) {
               <span class="ml-1 text-error">({{ labels.passwordExpiredLabel }})</span>
             }
@@ -74,12 +74,12 @@
         </div>
         <div>
           <dt class="text-text-muted">{{ labels.createdAtLabel }}</dt>
-          <dd class="text-text">{{ me.createdAt | date: 'dd/MM/yyyy' }}</dd>
+          <dd class="text-text">{{ me.createdAt | dateBr }}</dd>
         </div>
         <div>
           <dt class="text-text-muted">{{ labels.lastLoginLabel }}</dt>
           <dd class="text-text">
-            {{ me.lastLoginAt ? (me.lastLoginAt | date: 'dd/MM/yyyy HH:mm') : labels.never }}
+            {{ me.lastLoginAt ? (me.lastLoginAt | dateTimeBr) : labels.never }}
           </dd>
         </div>
       </dl>
