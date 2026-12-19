@@ -4,6 +4,7 @@ using Credence.Api.Middlewares;
 using Credence.Application;
 using Credence.Domain.UserContext.Constants;
 using Credence.Infrastructure;
+using Credence.Infrastructure.SharedContext.Data;
 using DotNetEnv;
 
 // Loads back/.env (walks up from the working directory) into process
@@ -11,6 +12,14 @@ using DotNetEnv;
 Env.TraversePath().Load();
 
 var builder = WebApplication.CreateBuilder(args);
+
+// The database environment (DEV/HOM/PRO) is always chosen explicitly, never inferred.
+var databaseEnvironment = builder.Configuration[DatabaseConst.EnvironmentVariable];
+
+if (string.IsNullOrWhiteSpace(databaseEnvironment))
+    throw new InvalidOperationException(DatabaseConst.EnvironmentMissingMessage);
+
+builder.UseConnectionString(DatabaseConst.AppName, databaseEnvironment, DatabaseConst.ConfigurationKey);
 
 // JWT settings // Authentication
 builder.Services.AddAuthJwt(builder.Configuration);

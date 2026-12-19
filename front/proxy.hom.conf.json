@@ -1,0 +1,12 @@
+{
+  "/v1": {
+    "target": "https://api.hom.example.com",
+    "secure": true,
+    "changeOrigin": true
+  },
+  "/health": {
+    "target": "https://api.hom.example.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

@@ -1,6 +1,6 @@
 @Credence.Api_HostAddress = http://localhost:5240
 
-GET {{Credence.Api_HostAddress}}/weatherforecast/
+GET {{Credence.Api_HostAddress}}/health
 Accept: application/json
 
 ###

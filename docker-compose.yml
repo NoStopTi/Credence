@@ -1,0 +1,54 @@
+name: skeleton-app
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina no .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?defina no .env}
+      MYSQL_USER: ${MYSQL_USER:?defina no .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?defina no .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-3308}:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # Caixa de e-mail de mentira: tudo que o sistema envia aparece em http://localhost:8025
+  mail:
+    image: axllent/mailpit:v1.27
+    profiles: ["dev"]
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${MAIL_SMTP_PORT:-1025}:1025"
+
+  api:
+    build: ./back
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: [.env]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      DATABASE_ENVIRONMENT: ${DATABASE_ENVIRONMENT:?DEV, HOM ou PRO}
+      SKELETON-APP-DEV: "Server=db;Port=3306;Database=${MYSQL_DATABASE};User=${MYSQL_USER};Password=${MYSQL_PASSWORD}"
+      Email__SmtpHost: ${CONTAINER_SMTP_HOST:-mail}
+    ports:
+      - "${API_PORT:-5370}:80"
+
+  front:
+    build: ./front
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "${FRONT_PORT:-5371}:80"
+
+volumes:
+  db-data:

@@ -4,6 +4,7 @@ using Credence.Infrastructure.SharedContext.Data;
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
 
 namespace Credence.Api;
 
@@ -15,18 +16,20 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
 {
     private const string DesignTimeConnectionString = "Server=localhost;Database=design_time;User=root;Password=";
     private const string DefaultServerVersion = "8.0.36";
-    private const string ServerVersionVariable = "credence__server__version";
+    private const string ServerVersionVariable = "MYSQL_SERVER_VERSION";
 
     public AppDbContext CreateDbContext(string[] args)
     {
         // "dotnet ef" instantiates this factory directly, bypassing Program.cs,
-        // so back/.env has to be loaded here too.
+        // so the .env file has to be loaded here too.
         Env.TraversePath().Load();
 
-        var connectionString = Environment.GetEnvironmentVariable("prod-credence-cs")
-            ?? Environment.GetEnvironmentVariable("dev-credence-cs")
-            ?? Environment.GetEnvironmentVariable("homo-credence-cs")
-            ?? DesignTimeConnectionString;
+        var configuration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
+        var databaseEnvironment = configuration[DatabaseConst.EnvironmentVariable];
+
+        var connectionString = string.IsNullOrWhiteSpace(databaseEnvironment)
+            ? DesignTimeConnectionString
+            : ConnectionStringSelector.Resolve(configuration, DatabaseConst.AppName, databaseEnvironment);
 
         var serverVersion = Environment.GetEnvironmentVariable(ServerVersionVariable) ?? DefaultServerVersion;
 
