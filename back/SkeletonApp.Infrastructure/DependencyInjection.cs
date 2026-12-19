@@ -22,8 +22,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException(DatabaseConst.ConnectionStringMissingMessage);
 
         services.AddDbContext<AppDbContext>(options =>
-            options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString),
-                mysql => mysql.MigrationsAssembly("SkeletonApp.Infrastructure")));
+            options.UseNpgsql(connectionString,
+                postgres => postgres.MigrationsAssembly("SkeletonApp.Infrastructure")));
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));

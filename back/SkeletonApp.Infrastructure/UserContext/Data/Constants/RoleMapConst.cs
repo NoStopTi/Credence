@@ -4,17 +4,12 @@ namespace SkeletonApp.Infrastructure.UserContext.Data.Constants;
 
 public static class RoleMapConst
 {
-    public const string TableName = "IAM_roles"; //IAM = Identity and Access Management
+    public const string TableName = "iam_roles"; //IAM = Identity and Access Management
 
     public static class Constraints
     {
-        public const string PrimaryKey = "PK_roles";
-        public const string NameIndex = "IX_roles_name";
-    }
-
-    public static class ColumnTypes
-    {
-        public const string Varchar = "VARCHAR";
+        public const string PrimaryKey = "pk_roles";
+        public const string NameIndex = "ix_roles_name";
     }
 
     public static class Columns
@@ -31,7 +26,7 @@ public static class RoleMapConst
 
     public static class UserRoles
     {
-        public const string TableName = "IAM_user_roles"; //IAM = Identity and Access Management
+        public const string TableName = "iam_user_roles"; //IAM = Identity and Access Management
         public const string UserIdColumn = "user_id";
         public const string RoleIdColumn = "role_id";
     }

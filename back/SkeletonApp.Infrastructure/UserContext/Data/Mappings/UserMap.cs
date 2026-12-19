@@ -1,6 +1,7 @@
 using SkeletonApp.Domain.SharedContext.Security;
 using SkeletonApp.Domain.UserContext.Entities;
 using SkeletonApp.Infrastructure.UserContext.Data.Constants;
+using SkeletonApp.Infrastructure.SharedContext.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -27,7 +28,6 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
         {
             name.Property(n => n.Value)
                 .HasColumnName(UserMapConst.Columns.Name)
-                .HasColumnType(UserMapConst.ColumnTypes.Varchar)
                 .HasMaxLength(UserMapConst.Lengths.Name)
                 .IsRequired();
         });
@@ -38,7 +38,6 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
         {
             email.Property(e => e.Address)
                 .HasColumnName(UserMapConst.Columns.Email)
-                .HasColumnType(UserMapConst.ColumnTypes.Varchar)
                 .HasMaxLength(UserMapConst.Lengths.Email)
                 .IsRequired();
 
@@ -49,9 +48,9 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
 
         builder.Property(x => x.PasswordHash)
             .HasColumnName(UserMapConst.Columns.PasswordHash)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
             .HasMaxLength(UserMapConst.Lengths.PasswordHash)
-            .IsRequired();
+            .IsRequired()
+            .UseCollation(PostgresTextSearch.ExactCollation);
 
         builder.Property(x => x.Status)
             .HasColumnName(UserMapConst.Columns.Status)
@@ -73,7 +72,6 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
 
         builder.Property(x => x.LockReason)
             .HasColumnName(UserMapConst.Columns.LockReason)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
             .HasMaxLength(UserMapConst.Lengths.LockReason);
 
         builder.Property(x => x.TwoFactorEnabled)
@@ -84,21 +82,21 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
         builder.Property(x => x.TwoFactorSecret)
             .HasConversion(secret => secret!.Value, raw => EncryptedValue.FromStored(raw))
             .HasColumnName(UserMapConst.Columns.TwoFactorSecret)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(UserMapConst.Lengths.TwoFactorSecret);
+            .HasMaxLength(UserMapConst.Lengths.TwoFactorSecret)
+            .UseCollation(PostgresTextSearch.ExactCollation);
 
         builder.Property(x => x.TwoFactorTemporaryToken)
             .HasColumnName(UserMapConst.Columns.TwoFactorTemporaryToken)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(UserMapConst.Lengths.Token);
+            .HasMaxLength(UserMapConst.Lengths.Token)
+            .UseCollation(PostgresTextSearch.ExactCollation);
 
         builder.Property(x => x.TwoFactorTemporaryTokenExpiresAt)
             .HasColumnName(UserMapConst.Columns.TwoFactorTemporaryTokenExpiresAt);
 
         builder.Property(x => x.RefreshToken)
             .HasColumnName(UserMapConst.Columns.RefreshToken)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(UserMapConst.Lengths.Token);
+            .HasMaxLength(UserMapConst.Lengths.Token)
+            .UseCollation(PostgresTextSearch.ExactCollation);
 
         builder.Property(x => x.RefreshTokenExpiresAt)
             .HasColumnName(UserMapConst.Columns.RefreshTokenExpiresAt);
@@ -110,16 +108,16 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
 
         builder.Property(x => x.EmailConfirmationToken)
             .HasColumnName(UserMapConst.Columns.EmailConfirmationToken)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(UserMapConst.Lengths.Token);
+            .HasMaxLength(UserMapConst.Lengths.Token)
+            .UseCollation(PostgresTextSearch.ExactCollation);
 
         builder.Property(x => x.EmailConfirmationTokenExpiresAt)
             .HasColumnName(UserMapConst.Columns.EmailConfirmationTokenExpiresAt);
 
         builder.Property(x => x.PasswordResetToken)
             .HasColumnName(UserMapConst.Columns.PasswordResetToken)
-            .HasColumnType(UserMapConst.ColumnTypes.Varchar)
-            .HasMaxLength(UserMapConst.Lengths.Token);
+            .HasMaxLength(UserMapConst.Lengths.Token)
+            .UseCollation(PostgresTextSearch.ExactCollation);
 
         builder.Property(x => x.PasswordResetTokenExpiresAt)
             .HasColumnName(UserMapConst.Columns.PasswordResetTokenExpiresAt);

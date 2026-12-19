@@ -75,8 +75,10 @@ public sealed class UserRepository(AppDbContext context) : IUserRepository
 
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var term = search.Trim().ToLowerInvariant();
-            query = query.Where(u => u.Name.Value.ToLower().Contains(term) || u.Email.Address.Contains(term));
+            var pattern = PostgresTextSearch.ContainsPattern(search.Trim());
+            query = query.Where(u =>
+                EF.Functions.Like(PostgresTextSearch.Fold(u.Name.Value), PostgresTextSearch.Fold(pattern), PostgresTextSearch.LikeEscape)
+                || EF.Functions.Like(PostgresTextSearch.Fold(u.Email.Address), PostgresTextSearch.Fold(pattern), PostgresTextSearch.LikeEscape));
         }
 
         if (roleId is not null)

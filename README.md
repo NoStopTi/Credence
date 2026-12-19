@@ -41,15 +41,22 @@ da connection string, a de `App__PublicUrl` e, fora do Docker, a de `Email__Smtp
 
 O `dotnet ef database update` só deve rodar num banco novo ou já criado por este sistema.
 
+O banco e o usuário da aplicação (`DB_NAME`, `DB_USER`, `DB_PASSWORD`) são criados por
+`db/init-app-database.sh` só na primeira subida, com o volume vazio. Em HOM e PRO, crie um banco cujo
+dono não seja superusuário.
+
 ### Primeiro administrador
 
 Cadastre-se, confirme o e-mail pelo link que chega no Mailpit e promova o usuário no banco:
 
 ```sql
-INSERT IGNORE INTO IAM_user_roles (user_id, role_id)
-SELECT u.id, r.id FROM IAM_users u, IAM_roles r
-WHERE u.email = '<seu e-mail>' AND r.name = 'Administrator';
+INSERT INTO iam_user_roles (user_id, role_id)
+SELECT u.id, r.id FROM iam_users u, iam_roles r
+WHERE u.email = '<seu e-mail>' AND r.name = 'Administrator'
+ON CONFLICT DO NOTHING;
 ```
+
+O console do banco é `docker compose exec db psql -U <DB_USER> -d <DB_NAME>`.
 
 A promoção é manual de propósito: um endpoint público para isso deixaria qualquer um virar
 administrador. Entre de novo em seguida, porque a permissão só vai em token novo.
@@ -62,8 +69,9 @@ Antes de criar um sistema novo, rode no esqueleto:
 - em `front/`: `npm outdated` e `npm audit`.
 
 Angular sobe sempre por `npx ng update @angular/core @angular/cli`, uma versão principal por vez, e o
-TypeScript fica no que o Angular aceitar. Ao subir o .NET, confira **primeiro** se o conector MySQL
-(`Microting.EntityFrameworkCore.MySql`) já tem versão para ele: é o que costuma atrasar.
+TypeScript fica no que o Angular aceitar. Ao subir o .NET, confira **primeiro** se o conector do
+banco (`Npgsql.EntityFrameworkCore.PostgreSQL`) já tem versão para ele. Uma versão principal nova do
+PostgreSQL não abre o volume da anterior: migre os dados com `pg_dump` ou `pg_upgrade`.
 
 ## O que cada sistema define
 

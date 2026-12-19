@@ -5,17 +5,12 @@ namespace SkeletonApp.Infrastructure.UserContext.Data.Constants;
 
 public static class UserMapConst
 {
-    public const string TableName = "IAM_users";//IAM = Identity and Access Management
+    public const string TableName = "iam_users";//IAM = Identity and Access Management
 
     public static class Constraints
     {
-        public const string PrimaryKey = "PK_users";
-        public const string EmailIndex = "IX_users_email";
-    }
-
-    public static class ColumnTypes
-    {
-        public const string Varchar = "VARCHAR";
+        public const string PrimaryKey = "pk_users";
+        public const string EmailIndex = "ix_users_email";
     }
 
     public static class Columns

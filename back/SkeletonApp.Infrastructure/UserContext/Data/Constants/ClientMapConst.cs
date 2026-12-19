@@ -4,17 +4,12 @@ namespace SkeletonApp.Infrastructure.UserContext.Data.Constants;
 
 public static class ClientMapConst
 {
-    public const string TableName = "IAM_clients"; //IAM = Identity and Access Management
+    public const string TableName = "iam_clients"; //IAM = Identity and Access Management
 
     public static class Constraints
     {
-        public const string PrimaryKey = "PK_clients";
-        public const string ClientIdIndex = "IX_clients_client_id";
-    }
-
-    public static class ColumnTypes
-    {
-        public const string Varchar = "VARCHAR";
+        public const string PrimaryKey = "pk_clients";
+        public const string ClientIdIndex = "ix_clients_client_id";
     }
 
     public static class Columns
@@ -37,7 +32,7 @@ public static class ClientMapConst
 
     public static class ClientPermissions
     {
-        public const string TableName = "IAM_client_permissions";  //IAM = Identity and Access Management
+        public const string TableName = "iam_client_permissions";  //IAM = Identity and Access Management
         public const string ClientIdColumn = "client_row_id";
         public const string PermissionIdColumn = "permission_id";
     }

@@ -25,7 +25,6 @@ public sealed class RoleMap : IEntityTypeConfiguration<Role>
         {
             name.Property(n => n.Value)
                 .HasColumnName(RoleMapConst.Columns.Name)
-                .HasColumnType(RoleMapConst.ColumnTypes.Varchar)
                 .HasMaxLength(RoleMapConst.Lengths.Name)
                 .IsRequired();
 

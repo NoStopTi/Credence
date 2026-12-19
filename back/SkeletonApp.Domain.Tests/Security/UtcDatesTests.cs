@@ -6,10 +6,10 @@ namespace SkeletonApp.Domain.Tests.Security;
 public class UtcDatesTests
 {
     [Fact]
-    public void EveryDateOfTheModel_IsReadBackAsUtc()
+    public void EveryDateOfTheModel_KeepsItsTimeZone()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseMySql("Server=localhost;Database=model_only", new MySqlServerVersion(new Version(9, 7, 4)))
+            .UseNpgsql("Host=localhost;Database=model_only")
             .Options;
         using var context = new AppDbContext(null!, options);
 
@@ -19,6 +19,6 @@ public class UtcDatesTests
             .ToList();
 
         Assert.NotEmpty(dates);
-        Assert.All(dates, property => Assert.IsType<UtcDateTimeConverter>(property.GetValueConverter()));
+        Assert.All(dates, property => Assert.Equal("timestamp with time zone", property.GetColumnType()));
     }
 }

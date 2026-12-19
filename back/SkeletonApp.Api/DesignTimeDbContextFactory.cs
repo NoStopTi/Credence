@@ -9,14 +9,12 @@ using Microsoft.Extensions.Configuration;
 namespace SkeletonApp.Api;
 
 /// <summary>
-/// Usado apenas por "dotnet ef". Fixa a versão do servidor em vez de detectá-la, para que gerar
+/// Usado apenas por "dotnet ef". Sem DATABASE_ENVIRONMENT usa uma conexão fictícia, para que gerar
 /// uma migration não exija um servidor no ar.
 /// </summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
-    private const string DesignTimeConnectionString = "Server=localhost;Database=design_time;User=root;Password=";
-    private const string DefaultServerVersion = "9.7.4";
-    private const string ServerVersionVariable = "MYSQL_SERVER_VERSION";
+    private const string DesignTimeConnectionString = "Host=localhost;Database=design_time;Username=design_time";
 
     public AppDbContext CreateDbContext(string[] args)
     {
@@ -31,11 +29,9 @@ public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<App
             ? DesignTimeConnectionString
             : ConnectionStringSelector.Resolve(configuration, DatabaseConst.AppName, databaseEnvironment);
 
-        var serverVersion = Environment.GetEnvironmentVariable(ServerVersionVariable) ?? DefaultServerVersion;
-
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseMySql(connectionString, new MySqlServerVersion(new Version(serverVersion)),
-                mysql => mysql.MigrationsAssembly("SkeletonApp.Infrastructure"))
+            .UseNpgsql(connectionString,
+                postgres => postgres.MigrationsAssembly("SkeletonApp.Infrastructure"))
             .Options;
 
         return new AppDbContext(new NoOpDomainEventDispatcher(), options);

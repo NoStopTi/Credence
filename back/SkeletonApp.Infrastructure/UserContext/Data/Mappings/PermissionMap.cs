@@ -20,7 +20,6 @@ public sealed class PermissionMap : IEntityTypeConfiguration<Permission>
 
         builder.Property(x => x.Code)
             .HasColumnName(PermissionMapConst.Columns.Code)
-            .HasColumnType(PermissionMapConst.ColumnTypes.Varchar)
             .HasMaxLength(PermissionMapConst.Lengths.Code)
             .IsRequired();
 
@@ -30,7 +29,6 @@ public sealed class PermissionMap : IEntityTypeConfiguration<Permission>
 
         builder.Property(x => x.Description)
             .HasColumnName(PermissionMapConst.Columns.Description)
-            .HasColumnType(PermissionMapConst.ColumnTypes.Varchar)
             .HasMaxLength(PermissionMapConst.Lengths.Description)
             .IsRequired();
     }

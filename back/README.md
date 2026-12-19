@@ -6,7 +6,7 @@ Emite e valida os tokens do sistema, para usuários e para clients de API.
 
 - .NET 11, ASP.NET Core Minimal APIs
 - Camadas: `Domain` / `Application` / `Infrastructure` / `Api`
-- MySQL (`Microting.EntityFrameworkCore.MySql`), mediator próprio, `FluentValidation`, `BCrypt.Net-Next`,
+- PostgreSQL (`Npgsql.EntityFrameworkCore.PostgreSQL`), mediator próprio, `FluentValidation`, `BCrypt.Net-Next`,
   `Otp.NET`, `MailKit`
 - `SkeletonApp.Domain.Tests` (xUnit v3)
 
@@ -46,5 +46,4 @@ dotnet ef database update --project SkeletonApp.Infrastructure --startup-project
 ```
 
 A API não aplica migration ao subir. O `database update` usa o banco de `DATABASE_ENVIRONMENT`:
-confira a variável antes de rodar. A versão do servidor usada pelo `dotnet ef` é a 9.7.4, ou a de
-`MYSQL_SERVER_VERSION`.
+confira a variável antes de rodar.

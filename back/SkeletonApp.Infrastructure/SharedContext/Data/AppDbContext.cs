@@ -15,13 +15,15 @@ public class AppDbContext(
     public DbSet<Permission> Permissions { get; set; } = null!;
     public DbSet<Client> Clients { get; set; } = null!;
 
-    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
-        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(DependencyInjection).Assembly);
         PermissionSeed.Apply(modelBuilder);
+
+        // Both read the whole model, so they come after the configurations.
+        modelBuilder.UsePostgresTextSearch();
+        modelBuilder.UseCaseAccentInsensitiveText(DatabaseCollations.IgnoreCaseAndAccents);
+        modelBuilder.LowercaseConstraintNames();
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

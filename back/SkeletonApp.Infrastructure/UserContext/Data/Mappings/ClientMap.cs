@@ -1,5 +1,6 @@
 using SkeletonApp.Domain.UserContext.Entities;
 using SkeletonApp.Infrastructure.UserContext.Data.Constants;
+using SkeletonApp.Infrastructure.SharedContext.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -20,7 +21,6 @@ public sealed class ClientMap : IEntityTypeConfiguration<Client>
 
         builder.Property(x => x.ClientId)
             .HasColumnName(ClientMapConst.Columns.ClientId)
-            .HasColumnType(ClientMapConst.ColumnTypes.Varchar)
             .HasMaxLength(ClientMapConst.Lengths.ClientId)
             .IsRequired();
 
@@ -30,16 +30,15 @@ public sealed class ClientMap : IEntityTypeConfiguration<Client>
 
         builder.Property(x => x.SecretHash)
             .HasColumnName(ClientMapConst.Columns.SecretHash)
-            .HasColumnType(ClientMapConst.ColumnTypes.Varchar)
             .HasMaxLength(ClientMapConst.Lengths.SecretHash)
-            .IsRequired();
+            .IsRequired()
+            .UseCollation(PostgresTextSearch.ExactCollation);
 
         // Owned type pelo mesmo motivo de UserName (ver UserMap).
         builder.OwnsOne(x => x.Name, name =>
         {
             name.Property(n => n.Value)
                 .HasColumnName(ClientMapConst.Columns.Name)
-                .HasColumnType(ClientMapConst.ColumnTypes.Varchar)
                 .HasMaxLength(ClientMapConst.Lengths.Name)
                 .IsRequired();
         });

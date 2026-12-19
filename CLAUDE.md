@@ -337,7 +337,8 @@ Os caminhos são relativos a `front/src/app/`. O código é a referência; não 
 | `DateTimeBrPipe` (`dateTimeBr`) | `shared/pipes/date-time-br.pipe.ts` | `dd/MM/yyyy HH:mm` |
 
 `LOCALE_ID` e `registerLocaleData` ficam em `app.config.ts`. A API manda as datas em UTC, com `Z`
-(`UtcDateTimeConverter` no `AppDbContext`): uma data sem marca de fuso seria lida como hora local.
+(colunas `timestamp with time zone`, que o Npgsql só grava e devolve em UTC): uma data sem marca de fuso
+seria lida como hora local.
 
 ```html
 <p>Total: {{ order.total | brl }}</p>

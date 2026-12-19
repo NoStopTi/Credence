@@ -2,19 +2,22 @@ name: skeleton-app
 
 services:
   db:
-    image: mysql:9.7
+    image: postgres:19
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina no .env}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:?defina no .env}
-      MYSQL_USER: ${MYSQL_USER:?defina no .env}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?defina no .env}
+      # Senha do superusuário "postgres". A aplicação não o usa: ver db/init-app-database.sh.
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?defina no .env}
+      DB_NAME: ${DB_NAME:?defina no .env}
+      DB_USER: ${DB_USER:?defina no .env}
+      DB_PASSWORD: ${DB_PASSWORD:?defina no .env}
     ports:
-      - "127.0.0.1:${DB_PORT:-3308}:3306"
+      - "127.0.0.1:${DB_PORT:-5435}:5432"
     volumes:
-      - db-data:/var/lib/mysql
+      - db-data:/var/lib/postgresql
+      - ./db:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD"]
+      # Por TCP, para não passar enquanto o servidor temporário da inicialização ainda roda.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$DB_USER -d $$DB_NAME"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -38,7 +41,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       DATABASE_ENVIRONMENT: ${DATABASE_ENVIRONMENT:?DEV, HOM ou PRO}
-      SKELETON-APP-DEV: "Server=db;Port=3306;Database=${MYSQL_DATABASE};User=${MYSQL_USER};Password=${MYSQL_PASSWORD}"
+      SKELETON-APP-DEV: "Host=db;Port=5432;Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}"
       Email__SmtpHost: ${CONTAINER_SMTP_HOST:-mail}
     ports:
       - "${API_PORT:-5370}:80"
