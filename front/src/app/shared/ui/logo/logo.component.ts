@@ -16,7 +16,7 @@ import { LOGO_ASSETS, LOGO_WORDMARK } from './logo.constants';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (variant() === 'lockup') {
-      <span class="inline-flex flex-col items-start gap-3">
+      <span class="inline-flex flex-col items-center gap-3 lg:items-start">
         @if (showArtwork()) {
           <img
             [src]="assets.markSource"
