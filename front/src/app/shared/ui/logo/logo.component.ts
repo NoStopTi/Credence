@@ -6,7 +6,7 @@ import { LOGO_ASSETS, LOGO_WORDMARK } from './logo.constants';
 /**
  * Logo do sistema, em duas variantes:
  * - `full` (padrão): símbolo + nome em texto. É a do cabeçalho e do rodapé.
- * - `lockup`: nome e frase de apoio, em tamanho grande. É a das telas de autenticação.
+ * - `lockup`: símbolo, nome e frase de apoio, em tamanho grande. É a das telas de autenticação.
  *
  * No tema de alto contraste o símbolo não é renderizado: sobra só o texto.
  */
@@ -16,19 +16,33 @@ import { LOGO_ASSETS, LOGO_WORDMARK } from './logo.constants';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (variant() === 'lockup') {
-      <span class="flex flex-col">
-        <span
-          class="font-extrabold tracking-tight"
-          [class]="nameClass()"
-          [style.font-size.px]="height() * 0.34"
-          >{{ wordmark.name }}</span
-        >
-        <span
-          class="font-medium uppercase tracking-[0.2em]"
-          [class]="taglineClass()"
-          [style.font-size.px]="height() * 0.11"
-          >{{ wordmark.tagline }}</span
-        >
+      <span class="inline-flex flex-col items-start gap-3">
+        @if (showArtwork()) {
+          <img
+            [src]="assets.markSource"
+            alt=""
+            [width]="lockupMarkWidth()"
+            [height]="lockupMarkHeight()"
+            class="block shrink-0"
+            [style.height.px]="lockupMarkHeight()"
+            [style.width.px]="lockupMarkWidth()"
+            decoding="async"
+          />
+        }
+        <span class="flex flex-col">
+          <span
+            class="font-extrabold tracking-tight"
+            [class]="nameClass()"
+            [style.font-size.px]="height() * 0.34"
+            >{{ wordmark.name }}</span
+          >
+          <span
+            class="font-medium uppercase tracking-[0.2em]"
+            [class]="taglineClass()"
+            [style.font-size.px]="height() * 0.11"
+            >{{ wordmark.tagline }}</span
+          >
+        </span>
       </span>
     } @else {
       <span class="inline-flex items-center gap-2">
@@ -55,7 +69,7 @@ import { LOGO_ASSETS, LOGO_WORDMARK } from './logo.constants';
   `,
 })
 export class LogoComponent {
-  /** `full`: símbolo + nome. `lockup`: nome + frase de apoio. */
+  /** `full`: símbolo + nome. `lockup`: símbolo + nome + frase de apoio. */
   readonly variant = input<'full' | 'lockup'>('full');
   /** Altura de referência, em px: o tamanho do texto é derivado dela. */
   readonly height = input(28);
@@ -73,6 +87,12 @@ export class LogoComponent {
 
   protected readonly markWidth = computed(() =>
     Math.round(this.height() * LOGO_ASSETS.markAspectRatio),
+  );
+
+  protected readonly lockupMarkHeight = computed(() => Math.round(this.height() * 0.5));
+
+  protected readonly lockupMarkWidth = computed(() =>
+    Math.round(this.lockupMarkHeight() * LOGO_ASSETS.markAspectRatio),
   );
 
   protected readonly nameClass = computed(() =>
