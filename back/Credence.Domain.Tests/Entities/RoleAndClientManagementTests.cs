@@ -5,6 +5,9 @@ namespace Credence.Domain.Tests.Entities;
 
 public class RoleAndClientManagementTests
 {
+    private const string SampleView = "sample.view";
+    private const string OtherView = "other.view";
+
     private static Permission CreatePermission(string code) =>
         Permission.Create(Guid.NewGuid(), code, code);
 
@@ -30,20 +33,20 @@ public class RoleAndClientManagementTests
     public void Role_SetPermissions_ReplacesTheWholeSet()
     {
         var role = Role.Create("Support");
-        role.GrantPermission(CreatePermission("employees.view"));
-        var sales = CreatePermission("sales.view");
+        role.GrantPermission(CreatePermission(SampleView));
+        var sales = CreatePermission(OtherView);
 
         role.SetPermissions([sales]);
 
         Assert.Single(role.Permissions);
-        Assert.Equal("sales.view", role.Permissions[0].Code);
+        Assert.Equal(OtherView, role.Permissions[0].Code);
     }
 
     [Fact]
     public void Role_SetPermissions_WithEmptyList_ClearsThem()
     {
         var role = Role.Create("Support");
-        role.GrantPermission(CreatePermission("employees.view"));
+        role.GrantPermission(CreatePermission(SampleView));
 
         role.SetPermissions([]);
 

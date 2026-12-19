@@ -12,8 +12,8 @@ interface PermissionGroup {
 }
 
 /**
- * Seletor de permissões agrupado pelo prefixo do código (employees, machines, sales...), que o
- * backend já devolve pronto em `group`. O catálogo passa de 45 itens: sem agrupamento e sem os
+ * Seletor de permissões agrupado pelo prefixo do código (identity, orders...), que o
+ * backend já devolve pronto em `group`. O catálogo cresce com o sistema: sem agrupamento e sem os
  * atalhos de marcar/desmarcar grupo, montar um papel vira uma lista plana difícil de conferir.
  *
  * Papéis e clients concedem permissões do mesmo catálogo, então as duas telas usam este mesmo

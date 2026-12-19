@@ -1,4 +1,4 @@
-using Credence.Api.Authorization;
+using Credence.Domain.UserContext.Constants;
 using Credence.Application.SharedContext.Mediator;
 using ListPermissionsQuery = Credence.Application.UserContext.UseCases.ListPermissions.Query;
 
@@ -10,7 +10,7 @@ public static class PermissionEndpoints
     {
         var group = app.MapGroup(PermissionEndpointConst.Routes.Group)
             .WithTags(PermissionEndpointConst.Tags.Permissions)
-            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
+            .RequireAuthorization(PermissionsConst.Identity.Admin);
 
         group.MapGet(string.Empty, HandleList);
     }

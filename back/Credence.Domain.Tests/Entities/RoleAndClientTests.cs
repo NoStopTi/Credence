@@ -4,11 +4,13 @@ namespace Credence.Domain.Tests.Entities;
 
 public class RoleAndClientTests
 {
+    private const string SampleView = "sample.view";
+
     [Fact]
     public void Role_GrantPermission_Twice_DoesNotDuplicate()
     {
         var role = Role.Create("Support");
-        var permission = Permission.Create(Guid.NewGuid(), "employees.view", "Visualizar funcionários");
+        var permission = Permission.Create(Guid.NewGuid(), SampleView, "Permissão de exemplo");
 
         role.GrantPermission(permission);
         role.GrantPermission(permission);
@@ -20,7 +22,7 @@ public class RoleAndClientTests
     public void Role_RevokePermission_RemovesIt()
     {
         var role = Role.Create("Support");
-        var permission = Permission.Create(Guid.NewGuid(), "employees.view", "Visualizar funcionários");
+        var permission = Permission.Create(Guid.NewGuid(), SampleView, "Permissão de exemplo");
         role.GrantPermission(permission);
 
         role.RevokePermission(permission);
@@ -31,7 +33,7 @@ public class RoleAndClientTests
     [Fact]
     public void Client_Create_StartsActive()
     {
-        var client = Client.Create("client-id", "secret-hash", "conductor-01");
+        var client = Client.Create("client-id", "secret-hash", "integration-01");
 
         Assert.True(client.IsActive);
         Assert.Empty(client.Permissions);
@@ -40,7 +42,7 @@ public class RoleAndClientTests
     [Fact]
     public void Client_Revoke_ThenReactivate_TogglesIsActive()
     {
-        var client = Client.Create("client-id", "secret-hash", "conductor-01");
+        var client = Client.Create("client-id", "secret-hash", "integration-01");
 
         client.Revoke();
         Assert.False(client.IsActive);
@@ -52,7 +54,7 @@ public class RoleAndClientTests
     [Fact]
     public void Client_GrantPermission_Twice_DoesNotDuplicate()
     {
-        var client = Client.Create("client-id", "secret-hash", "conductor-01");
+        var client = Client.Create("client-id", "secret-hash", "integration-01");
         var permission = Permission.Create(Guid.NewGuid(), "machines.heartbeat", "Heartbeat");
 
         client.GrantPermission(permission);

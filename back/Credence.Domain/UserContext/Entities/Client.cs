@@ -5,7 +5,7 @@ using Credence.Domain.UserContext.ValueObjects;
 namespace Credence.Domain.UserContext.Entities;
 
 /// <summary>
-/// Credencial machine-to-machine (ex.: um agente Conductor.Ws instalado numa máquina).
+/// Credencial machine-to-machine (ex.: um serviço ou agente que chama a API sem um usuário).
 /// Não representa um usuário humano — autentica via ClientId/secret (grant_type=client_credentials),
 /// não via e-mail/senha.
 /// </summary>

@@ -1,4 +1,4 @@
-using Credence.Api.Authorization;
+using Credence.Domain.UserContext.Constants;
 using Credence.Api.Extensions;
 using Credence.Application.SharedContext.Mediator;
 using Microsoft.AspNetCore.Mvc;
@@ -18,7 +18,7 @@ public static class RoleEndpoints
     {
         var roles = app.MapGroup(RoleEndpointConst.Routes.Group)
             .WithTags(RoleEndpointConst.Tags.Roles)
-            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
+            .RequireAuthorization(PermissionsConst.Identity.Admin);
 
         roles.MapGet(string.Empty, HandleListRoles);
         roles.MapGet(RoleEndpointConst.Routes.Item, HandleGetRole);
@@ -28,7 +28,7 @@ public static class RoleEndpoints
 
         var userRoles = app.MapGroup(RoleEndpointConst.Routes.UserRolesGroup)
             .WithTags(RoleEndpointConst.Tags.Roles)
-            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
+            .RequireAuthorization(PermissionsConst.Identity.Admin);
 
         userRoles.MapPost(RoleEndpointConst.Routes.UserRoleItem, HandleAssignRole);
         userRoles.MapDelete(RoleEndpointConst.Routes.UserRoleItem, HandleRemoveRole);

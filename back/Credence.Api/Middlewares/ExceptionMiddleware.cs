@@ -49,7 +49,6 @@ public sealed class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionM
             ClientAlreadyExistsException => (StatusCodes.Status409Conflict, exception.Message),
             ClientInactiveException => (StatusCodes.Status403Forbidden, exception.Message),
             InvalidClientCredentialsException => (StatusCodes.Status401Unauthorized, exception.Message),
-            PermissionNotAllowedForProvisioningException => (StatusCodes.Status403Forbidden, exception.Message),
             InvalidUserNameException => (StatusCodes.Status400BadRequest, exception.Message),
             InvalidRoleNameException => (StatusCodes.Status400BadRequest, exception.Message),
             InvalidClientNameException => (StatusCodes.Status400BadRequest, exception.Message),

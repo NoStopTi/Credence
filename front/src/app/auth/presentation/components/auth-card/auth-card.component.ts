@@ -4,14 +4,8 @@ import { ParticleFieldComponent } from '../../../../shared/ui/particle-field/par
 import { AUTH_HERO } from './auth-card.constants';
 
 /**
- * Moldura das telas de autenticação: hero escuro da marca com o campo de partículas atrás, a
- * assinatura No Stop TI de um lado e o formulário do outro. Repete a linguagem do hero da home
- * para o login não parecer outro produto, e é a mesma composição do front do CustomerEmployeeAC
- * — os dois são a mesma marca, para o mesmo usuário, que troca entre eles.
- *
- * O wallpaper que ficava aqui saiu: com a assinatura da marca em tamanho grande mais o campo de
- * partículas, uma terceira camada de imagem só competia por atenção, e custava ~800kB no
- * carregamento da tela de login. Na home ele continua, onde uma imagem grande de marca se paga.
+ * Moldura das telas de autenticação: superfície escura com o campo de partículas atrás, o nome do
+ * sistema de um lado e o formulário do outro.
  *
  * O cartão do formulário fica numa superfície clara (`bg-bg`) e não sobre a tinta escura de
  * propósito: os campos de entrada usam os tokens `text`/`border`, que acompanham claro/escuro do

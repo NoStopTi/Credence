@@ -1,4 +1,3 @@
-using Credence.Api.Authorization;
 using Credence.Api.Endpoints;
 using Credence.Api.Extensions;
 using Credence.Api.Middlewares;
@@ -16,11 +15,10 @@ var builder = WebApplication.CreateBuilder(args);
 // JWT settings // Authentication
 builder.Services.AddAuthJwt(builder.Configuration);
 
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(AuthorizationPolicyConst.IdentityAdmin, policy =>
-        policy.RequireClaim(JwtClaimTypesConst.Permission, PermissionsConst.Identity.Admin))
-    .AddPolicy(AuthorizationPolicyConst.ClientsProvision, policy =>
-        policy.RequireClaim(JwtClaimTypesConst.Permission, PermissionsConst.Clients.Provision));
+var authorization = builder.Services.AddAuthorizationBuilder();
+
+foreach (var (code, _) in PermissionsConst.All)
+    authorization.AddPolicy(code, policy => policy.RequireClaim(JwtClaimTypesConst.Permission, code));
 
 builder.Services.AddCrossOrigin(builder.Configuration);
 
@@ -48,7 +46,6 @@ app.MapAdminEndpoints();
 app.MapRoleEndpoints();
 app.MapClientEndpoints();
 app.MapPermissionEndpoints();
-app.MapProvisioningEndpoints();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 
 app.Run();

@@ -8,6 +8,10 @@ namespace Credence.Domain.Tests.Entities;
 /// <summary>Comportamentos de gerenciamento de usuário: edição, papéis, e-mail e sessão.</summary>
 public class UserManagementTests
 {
+    private const string SampleView = "sample.view";
+    private const string SampleEdit = "sample.edit";
+    private const string OtherView = "other.view";
+
     private static User CreateUser() =>
         User.Create("Jane Doe", Email.Create("jane@example.com"), "hashed-password", DateTime.UtcNow.AddDays(90));
 
@@ -104,7 +108,7 @@ public class UserManagementTests
     {
         var user = CreateUser();
         user.AssignRole(CreateRole("Support"));
-        var finance = CreateRole("Finance", PermissionsConst.FinancialReports.View);
+        var finance = CreateRole("Finance", SampleView);
 
         user.SetRoles([finance]);
 
@@ -138,13 +142,13 @@ public class UserManagementTests
     public void EffectivePermissionCodes_UnionsRolesAndDeduplicates()
     {
         var user = CreateUser();
-        var first = CreateRole("Support", PermissionsConst.Employees.View, PermissionsConst.Machines.View);
-        var second = CreateRole("Finance", PermissionsConst.Employees.View, PermissionsConst.Sales.View);
+        var first = CreateRole("Support", SampleView, SampleEdit);
+        var second = CreateRole("Finance", SampleView, OtherView);
 
         user.SetRoles([first, second]);
 
         Assert.Equal(
-            [PermissionsConst.Employees.View, PermissionsConst.Machines.View, PermissionsConst.Sales.View],
+            [OtherView, SampleEdit, SampleView],
             user.EffectivePermissionCodes());
     }
 
@@ -155,7 +159,7 @@ public class UserManagementTests
         user.SetRoles([CreateRole("Admins", PermissionsConst.Identity.Admin)]);
 
         Assert.True(user.HasPermission(PermissionsConst.Identity.Admin));
-        Assert.False(user.HasPermission(PermissionsConst.Sales.Delete));
+        Assert.False(user.HasPermission(OtherView));
     }
 
     [Fact]

@@ -51,10 +51,13 @@ export class AuthFacade {
 
   readonly session = this._session.asReadonly();
   readonly isAuthenticated = computed(() => this._session() !== null);
-  readonly isAdmin = computed(() =>
-    (this._session()?.permissions ?? []).includes(IDENTITY_ADMIN_PERMISSION),
-  );
+  readonly isAdmin = computed(() => this.hasPermission(IDENTITY_ADMIN_PERMISSION));
   readonly isLoading = this._isLoading.asReadonly();
+
+  /** Lê a sessão atual: dentro de um `computed`, reage à troca de usuário. */
+  hasPermission(code: string): boolean {
+    return this._session()?.permissions.includes(code) ?? false;
+  }
 
   getAccessToken(): string | null {
     return this._accessToken();

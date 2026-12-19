@@ -9,6 +9,8 @@ import { UpdateClientUseCase } from './update-client.use-case';
 import { UpdateRoleUseCase } from './update-role.use-case';
 import { createAdminRepositoryStub } from './testing/admin-repository.stub';
 
+const SAMPLE_VIEW = 'sample.view';
+
 describe('Use cases de papéis e clients', () => {
   it('GetRoleUseCase repassa o id', async () => {
     const repository = createAdminRepositoryStub({ getRole: vi.fn().mockResolvedValue(null) });
@@ -27,7 +29,7 @@ describe('Use cases de papéis e clients', () => {
       providers: [{ provide: ADMIN_REPOSITORY, useValue: repository }],
     });
 
-    const input = { name: 'Suporte', permissionCodes: ['employees.view'] };
+    const input = { name: 'Suporte', permissionCodes: [SAMPLE_VIEW] };
     await TestBed.inject(UpdateRoleUseCase).execute('role-1', input);
 
     expect(repository.updateRole).toHaveBeenCalledWith('role-1', input);

@@ -5,7 +5,7 @@ namespace Credence.Domain.UserContext.ValueObjects;
 
 /// <summary>
 /// Nome legível de um <see cref="Entities.Client"/> machine-to-machine
-/// (ex.: "Conductor.Ws — NOTE-042").
+/// (ex.: "Integração de relatórios").
 /// </summary>
 public sealed class ClientName : IEquatable<ClientName>
 {

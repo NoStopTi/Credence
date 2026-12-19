@@ -27,16 +27,14 @@ interface Particle {
 }
 
 /**
- * Campo de partículas ligadas por linhas — o mesmo efeito do template de referência (Technoai,
- * particles.js), reescrito em canvas próprio em vez de trazer a biblioteca.
+ * Campo de partículas ligadas por linhas, desenhado em canvas próprio.
  *
- * Por que não usar `particles.js`: ela está sem manutenção desde 2016, sempre desenha em
- * densidade fixa (150 partículas mesmo num celular), não conhece `prefers-reduced-motion` e não
- * teria como ler os tokens de cor do tema. Este componente são ~100 linhas, respeita as três
- * coisas e não adiciona dependência ao bundle.
+ * Uma biblioteca pronta não foi usada porque as opções comuns desenham em densidade fixa, não
+ * conhecem `prefers-reduced-motion` e não leem os tokens de cor do tema. Este componente são
+ * ~100 linhas, respeita as três coisas e não adiciona dependência ao bundle.
  *
- * Comportamento herdado do original: linhas entre partículas próximas; `grab` no hover (o cursor
- * puxa linhas para o que está por perto); `push` no clique (nascem partículas no ponto).
+ * Comportamento: linhas entre partículas próximas; `grab` no hover (o cursor puxa linhas para o
+ * que está por perto); `push` no clique (nascem partículas no ponto).
  *
  * Onde ele se cala:
  * - `prefers-reduced-motion: reduce` → desenha um quadro estático, sem loop e sem interação;

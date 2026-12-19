@@ -1,4 +1,3 @@
-using Credence.Api.Authorization;
 using Credence.Api.Extensions;
 using Credence.Application.SharedContext.Mediator;
 using Credence.Domain.UserContext.Constants;
@@ -29,7 +28,7 @@ public static class AdminEndpoints
     {
         var group = app.MapGroup(AdminEndpointConst.Routes.Group)
             .WithTags(AdminEndpointConst.Tags.Admin)
-            .RequireAuthorization(AuthorizationPolicyConst.IdentityAdmin);
+            .RequireAuthorization(PermissionsConst.Identity.Admin);
 
         group.MapGet(AdminEndpointConst.Routes.List, HandleList);
         group.MapGet(AdminEndpointConst.Routes.Item, HandleGet);

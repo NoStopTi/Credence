@@ -9,8 +9,7 @@ namespace Credence.Api;
 
 /// <summary>
 /// Usado apenas por "dotnet ef". Fixa a versão do servidor em vez de detectá-la, para que gerar
-/// ou aplicar uma migration não exija que a connection string de maior prioridade esteja no ar —
-/// mesmo padrão de CustomerEmployeeAC.Api.DesignTimeDbContextFactory.
+/// uma migration não exija um servidor no ar.
 /// </summary>
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
