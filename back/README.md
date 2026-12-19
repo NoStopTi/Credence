@@ -51,7 +51,7 @@ defina-as como variáveis de ambiente reais no ambiente de deploy — nunca edit
 
 Origens do frontend liberadas via `Cors:AllowedOrigins` (array). Sem nenhuma origem
 configurada, nenhuma é liberada — não existe fallback permissivo. Em desenvolvimento,
-`appsettings.Development.json` já libera `http://localhost:4200`.
+`appsettings.Development.json` já libera `http://localhost:5371` (ng serve) e `http://localhost:4200`.
 
 ## Build, testes & run
 
