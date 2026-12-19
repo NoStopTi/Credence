@@ -1,3 +1,4 @@
+using Credence.Domain.SharedContext.Security;
 using Credence.Application.SharedContext.Repositories.Abstractions;
 using Credence.Application.SharedContext.Results;
 using Credence.Application.SharedContext.UseCases.Abstractions;
@@ -11,7 +12,8 @@ namespace Credence.Application.UserContext.UseCases.ConfirmTwoFactor;
 public sealed class Handler(
     IUserRepository userRepository,
     ITwoFactorService twoFactorService,
-    IUnitOfWork unitOfWork) : ICommandHandler<Command>
+    IUnitOfWork unitOfWork,
+    IEncryptionKeyProvider encryptionKeys) : ICommandHandler<Command>
 {
     public async Task<Result> Handle(Command request, CancellationToken cancellationToken)
     {
@@ -21,7 +23,7 @@ public sealed class Handler(
         if (!twoFactorService.ValidateCode(request.Secret, request.Code))
             throw new InvalidTwoFactorCodeException(UserExceptionsConst.TwoFactorCodeInvalid);
 
-        user.EnableTwoFactor(request.Secret);
+        user.EnableTwoFactor(request.Secret, encryptionKeys);
         await unitOfWork.CommitAsync();
 
         return Result.Success();

@@ -2,7 +2,7 @@ using Credence.Domain.UserContext.Entities;
 
 namespace Credence.Application.UserContext.Services.Abstractions;
 
-public sealed record JwtToken(string AccessToken, string RefreshToken, DateTime ExpiresAt);
+public sealed record JwtToken(string AccessToken, string RefreshToken, DateTime ExpiresAt, DateTime RefreshTokenExpiresAt);
 
 public sealed record ClientToken(string AccessToken, DateTime ExpiresAt);
 

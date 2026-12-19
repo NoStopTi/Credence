@@ -191,6 +191,8 @@ Nenhuma entidade do Domain cria sua própria forma de guardar ou proteger um cam
 - **Nome do campo**: descreve o dado guardado (`PasswordHash`, `ApiKey`, `SecretToken`...), não a implementação — mas como `EncryptedValue` cifra de forma reversível (`Decrypt()`/`Reveal()`, não é hash unidirecional), evite nomear o campo como `*Hash` a menos que o negócio realmente só precise comparar o valor (nunca recuperá-lo em texto puro); quando o valor precisa ser revelado depois, prefira um nome que não sugira hash.
 - Vale a mesma fronteira da regra 5: `Commands`/`Requests`/`DTOs` da Application/Api continuam com `string` puro — só o Domain vê `EncryptedValue`. Ler o segredo original fora do V.O. é sempre explícito via `Decrypt()`/`Reveal()`, nunca via `.Value` (que expõe o payload cifrado, não o texto original).
 
+- **Exceção — tokens de busca** (refresh token, confirmação de e-mail, redefinição de senha, sessão temporária de 2FA): são apenas comparados, nunca lidos de volta, e precisam ser pesquisáveis. Grave só o hash (`TokenHasher`), não a cifra: um valor cifrado muda a cada gravação e não pode ser pesquisado.
+
 ## 10. Checklist ao gerar/editar código
 
 1. Antes de escrever um valor estático (comprimento, precisão, nome de coluna/rota/tabela, mensagem, default, chave de config), verifique se ele já existe em algum `*Constants`. Se existir, reutilize por referência.

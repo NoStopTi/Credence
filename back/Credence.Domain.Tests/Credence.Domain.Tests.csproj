@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Credence.Domain\Credence.Domain.csproj" />
+    <ProjectReference Include="..\Credence.Infrastructure\Credence.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

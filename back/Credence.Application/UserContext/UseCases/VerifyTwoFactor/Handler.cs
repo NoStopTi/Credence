@@ -1,3 +1,4 @@
+using Credence.Domain.SharedContext.Security;
 using Credence.Application.SharedContext.Repositories.Abstractions;
 using Credence.Application.SharedContext.Results;
 using Credence.Application.SharedContext.UseCases.Abstractions;
@@ -13,7 +14,8 @@ public sealed class Handler(
     IUserRepository userRepository,
     IJwtService jwtService,
     ITwoFactorService twoFactorService,
-    IUnitOfWork unitOfWork) : ICommandHandler<Command, Response>
+    IUnitOfWork unitOfWork,
+    IEncryptionKeyProvider encryptionKeys) : ICommandHandler<Command, Response>
 {
     public async Task<Result<Response>> Handle(Command request, CancellationToken cancellationToken)
     {
@@ -23,11 +25,11 @@ public sealed class Handler(
         if (!user.IsTwoFactorTemporaryTokenValid(request.TemporaryToken, DateTime.UtcNow))
             throw new InvalidTwoFactorSessionException(UserExceptionsConst.TwoFactorTemporaryTokenInvalid);
 
-        if (!twoFactorService.ValidateCode(user.TwoFactorSecret!, request.Code))
+        if (!twoFactorService.ValidateCode(user.TwoFactorSecret!.Decrypt(encryptionKeys), request.Code))
             throw new InvalidTwoFactorCodeException(UserExceptionsConst.TwoFactorCodeInvalid);
 
         var jwtToken = jwtService.Generate(user);
-        user.SetRefreshToken(jwtToken.RefreshToken, jwtToken.ExpiresAt.AddDays(7));
+        user.SetRefreshToken(jwtToken.RefreshToken, jwtToken.RefreshTokenExpiresAt);
         user.ClearTwoFactorTemporaryToken();
         user.RecordSuccessfulLogin();
         await unitOfWork.CommitAsync();

@@ -1,5 +1,6 @@
 using Credence.Domain.SharedContext.AggregateRoots.Abstractions;
 using Credence.Domain.SharedContext.Entities;
+using Credence.Domain.SharedContext.Security;
 using Credence.Domain.UserContext.Constants;
 using Credence.Domain.UserContext.Enums;
 using Credence.Domain.UserContext.Events;
@@ -34,7 +35,7 @@ public sealed class User : Entity, IAggregateRoot
     public bool IsManuallyLocked { get; private set; }
     public string? LockReason { get; private set; }
     public bool TwoFactorEnabled { get; private set; }
-    public string? TwoFactorSecret { get; private set; }
+    public EncryptedValue? TwoFactorSecret { get; private set; }
     public string? TwoFactorTemporaryToken { get; private set; }
     public DateTime? TwoFactorTemporaryTokenExpiresAt { get; private set; }
     public string? RefreshToken { get; private set; }
@@ -155,13 +156,13 @@ public sealed class User : Entity, IAggregateRoot
 
     public void RequestEmailConfirmation(string token, DateTime expiresAt)
     {
-        EmailConfirmationToken = token;
+        EmailConfirmationToken = TokenHasher.Sha256Hex(token);
         EmailConfirmationTokenExpiresAt = expiresAt;
     }
 
     public void ConfirmEmail(string tokenProvided)
     {
-        if (EmailConfirmationToken is null || EmailConfirmationToken != tokenProvided)
+        if (!MatchesStoredHash(EmailConfirmationToken, tokenProvided))
             throw new EmailConfirmationTokenInvalidException(UserExceptionsConst.EmailConfirmationTokenInvalid);
 
         if (EmailConfirmationTokenExpiresAt is null || EmailConfirmationTokenExpiresAt < DateTime.UtcNow)
@@ -174,14 +175,14 @@ public sealed class User : Entity, IAggregateRoot
 
     public void RequestPasswordReset(string token, DateTime expiresAt)
     {
-        PasswordResetToken = token;
+        PasswordResetToken = TokenHasher.Sha256Hex(token);
         PasswordResetTokenExpiresAt = expiresAt;
         RaiseDomainEvent(new PasswordResetRequestedEvent(Id, Email.Address, token));
     }
 
     public void CompletePasswordReset(string tokenProvided, string newPasswordHash, DateTime newPasswordExpiresAt)
     {
-        if (PasswordResetToken is null || PasswordResetToken != tokenProvided)
+        if (!MatchesStoredHash(PasswordResetToken, tokenProvided))
             throw new InvalidPasswordResetTokenException(UserExceptionsConst.PasswordResetTokenInvalid);
 
         if (PasswordResetTokenExpiresAt is null || PasswordResetTokenExpiresAt < DateTime.UtcNow)
@@ -201,9 +202,9 @@ public sealed class User : Entity, IAggregateRoot
         }
     }
 
-    public void EnableTwoFactor(string secret)
+    public void EnableTwoFactor(string secret, IEncryptionKeyProvider keys)
     {
-        TwoFactorSecret = secret;
+        TwoFactorSecret = EncryptedValue.Create(secret, keys);
         TwoFactorEnabled = true;
     }
 
@@ -217,7 +218,7 @@ public sealed class User : Entity, IAggregateRoot
 
     public void SetTwoFactorTemporaryToken(string token, DateTime expiresAt)
     {
-        TwoFactorTemporaryToken = token;
+        TwoFactorTemporaryToken = TokenHasher.Sha256Hex(token);
         TwoFactorTemporaryTokenExpiresAt = expiresAt;
     }
 
@@ -229,7 +230,7 @@ public sealed class User : Entity, IAggregateRoot
 
     public void SetRefreshToken(string token, DateTime expiresAt)
     {
-        RefreshToken = token;
+        RefreshToken = TokenHasher.Sha256Hex(token);
         RefreshTokenExpiresAt = expiresAt;
     }
 
@@ -249,8 +250,14 @@ public sealed class User : Entity, IAggregateRoot
     public bool IsPasswordExpired(DateTime utcNow) => PasswordExpiresAt < utcNow;
 
     public bool IsTwoFactorTemporaryTokenValid(string token, DateTime utcNow) =>
-        TwoFactorTemporaryToken == token &&
+        MatchesStoredHash(TwoFactorTemporaryToken, token) &&
         TwoFactorTemporaryTokenExpiresAt > utcNow;
+
+    /// <summary>Lookup tokens are stored only as a hash; the holder keeps the original.</summary>
+    private static bool MatchesStoredHash(string? storedHash, string? tokenProvided) =>
+        storedHash is not null
+        && !string.IsNullOrEmpty(tokenProvided)
+        && storedHash == TokenHasher.Sha256Hex(tokenProvided);
 
     public void AssignRole(Role role)
     {

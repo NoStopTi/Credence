@@ -51,7 +51,9 @@ public sealed class JwtService(IOptions<JwtSettings> jwtOptions) : IJwtService
         var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
         var refreshToken = GenerateRefreshToken();
 
-        return new JwtToken(accessToken, refreshToken, expiresAt);
+        var refreshTokenExpiresAt = DateTime.UtcNow.AddDays(_settings.RefreshTokenExpirationDays);
+
+        return new JwtToken(accessToken, refreshToken, expiresAt, refreshTokenExpiresAt);
     }
 
     public ClientToken GenerateForClient(Client client)

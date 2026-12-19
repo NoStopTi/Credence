@@ -2,6 +2,7 @@ using Credence.Application.SharedContext.DomainEvents;
 using Credence.Application.SharedContext.Repositories.Abstractions;
 using Credence.Application.UserContext.Repositories.Abstractions;
 using Credence.Application.UserContext.Services.Abstractions;
+using Credence.Domain.SharedContext.Security;
 using Credence.Infrastructure.SharedContext.Data;
 using Credence.Infrastructure.SharedContext.DomainEvents;
 using Credence.Infrastructure.UserContext.Repositories;
@@ -28,6 +29,9 @@ public static class DependencyInjection
         services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
 
         ValidateJwtSecretKey(configuration);
+
+        // Built here, not by the container, so that a bad key stops the startup.
+        services.AddSingleton<IEncryptionKeyProvider>(new EncryptionKeyProvider(configuration));
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();

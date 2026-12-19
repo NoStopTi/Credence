@@ -66,7 +66,7 @@ public sealed class Handler(
         }
 
         var jwtToken = jwtService.Generate(user);
-        user.SetRefreshToken(jwtToken.RefreshToken, jwtToken.ExpiresAt.AddDays(7));
+        user.SetRefreshToken(jwtToken.RefreshToken, jwtToken.RefreshTokenExpiresAt);
         user.RecordSuccessfulLogin();
         await unitOfWork.CommitAsync();
 

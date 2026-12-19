@@ -1,3 +1,4 @@
+using Credence.Domain.SharedContext.Security;
 using Credence.Domain.UserContext.Constants;
 using Credence.Domain.UserContext.Entities;
 using Credence.Domain.UserContext.Exceptions;
@@ -69,7 +70,7 @@ public class UserManagementTests
         user.ChangeEmail(Email.Create("jane@example.com"));
 
         Assert.True(user.IsEmailConfirmed);
-        Assert.Equal("refresh", user.RefreshToken);
+        Assert.Equal(TokenHasher.Sha256Hex("refresh"), user.RefreshToken);
     }
 
     [Fact]

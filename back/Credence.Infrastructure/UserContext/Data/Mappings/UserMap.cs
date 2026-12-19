@@ -1,3 +1,4 @@
+using Credence.Domain.SharedContext.Security;
 using Credence.Domain.UserContext.Entities;
 using Credence.Infrastructure.UserContext.Data.Constants;
 using Microsoft.EntityFrameworkCore;
@@ -81,6 +82,7 @@ public sealed class UserMap : IEntityTypeConfiguration<User>
             .IsRequired();
 
         builder.Property(x => x.TwoFactorSecret)
+            .HasConversion(secret => secret!.Value, raw => EncryptedValue.FromStored(raw))
             .HasColumnName(UserMapConst.Columns.TwoFactorSecret)
             .HasColumnType(UserMapConst.ColumnTypes.Varchar)
             .HasMaxLength(UserMapConst.Lengths.TwoFactorSecret);

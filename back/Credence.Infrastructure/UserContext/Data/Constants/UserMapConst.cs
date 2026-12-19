@@ -1,3 +1,4 @@
+using Credence.Domain.SharedContext.Security;
 using Credence.Domain.UserContext.Constants;
 
 namespace Credence.Infrastructure.UserContext.Data.Constants;
@@ -51,7 +52,7 @@ public static class UserMapConst
         public const int Email = UserConst.Email.MaxLength;
         public const int PasswordHash = 256;
         public const int LockReason = UserConst.LockReason.MaxLength;
-        public const int TwoFactorSecret = 64;
-        public const int Token = 128;
+        public const int TwoFactorSecret = 256;
+        public const int Token = TokenHasher.Sha256HexLength;
     }
 }

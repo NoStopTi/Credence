@@ -1,4 +1,5 @@
 using Credence.Application.UserContext.Repositories.Abstractions;
+using Credence.Domain.SharedContext.Security;
 using Credence.Domain.UserContext.Entities;
 using Credence.Domain.UserContext.Enums;
 using Credence.Infrastructure.SharedContext.Data;
@@ -18,18 +19,41 @@ public sealed class UserRepository(AppDbContext context) : IUserRepository
             .Include(u => u.Roles).ThenInclude(r => r.Permissions)
             .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
 
+    // Only hashes are stored, so the parameter is hashed before the search. An empty token finds
+    // nobody: comparing with null would match any user that has no token at all.
     public async Task<User?> FindByRefreshTokenAsync(string refreshToken, CancellationToken cancellationToken = default)
-        => await context.Users
+    {
+        if (string.IsNullOrEmpty(refreshToken))
+            return null;
+
+        var hash = TokenHasher.Sha256Hex(refreshToken);
+
+        return await context.Users
             .Include(u => u.Roles).ThenInclude(r => r.Permissions)
-            .FirstOrDefaultAsync(u => u.RefreshToken == refreshToken, cancellationToken);
+            .FirstOrDefaultAsync(u => u.RefreshToken == hash, cancellationToken);
+    }
 
     public async Task<User?> FindByEmailConfirmationTokenAsync(string token, CancellationToken cancellationToken = default)
-        => await context.Users
-            .FirstOrDefaultAsync(u => u.EmailConfirmationToken == token, cancellationToken);
+    {
+        if (string.IsNullOrEmpty(token))
+            return null;
+
+        var hash = TokenHasher.Sha256Hex(token);
+
+        return await context.Users
+            .FirstOrDefaultAsync(u => u.EmailConfirmationToken == hash, cancellationToken);
+    }
 
     public async Task<User?> FindByPasswordResetTokenAsync(string token, CancellationToken cancellationToken = default)
-        => await context.Users
-            .FirstOrDefaultAsync(u => u.PasswordResetToken == token, cancellationToken);
+    {
+        if (string.IsNullOrEmpty(token))
+            return null;
+
+        var hash = TokenHasher.Sha256Hex(token);
+
+        return await context.Users
+            .FirstOrDefaultAsync(u => u.PasswordResetToken == hash, cancellationToken);
+    }
 
     public async Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
         => await context.Users

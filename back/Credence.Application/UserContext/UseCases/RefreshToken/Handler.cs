@@ -30,7 +30,7 @@ public sealed class Handler(
             throw new UserLockedException(UserExceptionsConst.UserPermanentlyLocked);
 
         var jwtToken = jwtService.Generate(user);
-        user.SetRefreshToken(jwtToken.RefreshToken, jwtToken.ExpiresAt.AddDays(7));
+        user.SetRefreshToken(jwtToken.RefreshToken, jwtToken.RefreshTokenExpiresAt);
         await unitOfWork.CommitAsync();
 
         return Result.Success(new Response(
