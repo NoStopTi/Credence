@@ -10,7 +10,7 @@ export const LOGO_ASSETS = {
   markAspectRatio: 1,
 } as const;
 
-/** O nome do sistema sai sempre em texto: nítido em qualquer tamanho e acompanha o tema. */
+/** O nome sai sempre em texto: nítido em qualquer tamanho e acompanha o tema. */
 export const LOGO_WORDMARK = {
   name: APP_IDENTITY.name,
   tagline: APP_IDENTITY.tagline,
