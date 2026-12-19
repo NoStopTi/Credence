@@ -3,19 +3,19 @@
 Vive na raiz da pasta da feature: `<feature>/routes.ts` (ver [folder.rules.md](../rules/folder.rules.md)). Referências de rotas/lazy loading: [define-routes.md](../../.agents/skills/angular-developer/references/define-routes.md), [loading-strategies.md](../../.agents/skills/angular-developer/references/loading-strategies.md).
 
 ```ts
-// employee/routes.ts
+// product/routes.ts
 import { Routes } from '@angular/router';
 
-export const EMPLOYEE_ROUTES: Routes = [
+export const PRODUCT_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./presentation/page/employee-list.page').then((m) => m.EmployeeListPage),
+      import('./presentation/page/product-list.page').then((m) => m.ProductListPage),
   },
   {
     path: ':id',
     loadComponent: () =>
-      import('./presentation/page/employee-detail.page').then((m) => m.EmployeeDetailPage),
+      import('./presentation/page/product-detail.page').then((m) => m.ProductDetailPage),
   },
 ];
 ```
@@ -23,8 +23,8 @@ export const EMPLOYEE_ROUTES: Routes = [
 ```ts
 // app.routes.ts (registro lazy da feature inteira)
 {
-  path: 'employees',
-  loadChildren: () => import('./employee/routes').then((m) => m.EMPLOYEE_ROUTES),
+  path: 'products',
+  loadChildren: () => import('./product/routes').then((m) => m.PRODUCT_ROUTES),
 }
 ```
 

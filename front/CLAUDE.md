@@ -1,8 +1,8 @@
 # SkeletonApp — Front
 
-Frontend Angular 21 (standalone, zoneless, Tailwind CSS v4, Signal Forms) do produto SkeletonApp — identidade e acesso seguro, consumindo a API .NET em `../back` (bounded context `UserContext`: registro, login, 2FA/TOTP, confirmação de e-mail, reset de senha, lock/unlock de conta). Este repositório tem uma "constituição" de engenharia em `.ai/`, para que qualquer IA (Claude Code, Copilot, Cursor) e qualquer novo desenvolvedor sigam a mesma arquitetura.
+Frontend Angular 21 (standalone, zoneless, Tailwind CSS v4, Signal Forms) que consome a API .NET em `../back` (bounded context `UserContext`: registro, login, 2FA/TOTP, confirmação de e-mail, reset de senha, lock/unlock de conta). Este repositório tem uma "constituição" de engenharia em `.ai/`, para que qualquer IA (Claude Code, Copilot, Cursor) e qualquer novo desenvolvedor sigam a mesma arquitetura.
 
-Rodar localmente: `npm start` (proxy.conf.json encaminha `/v1` e `/health` para `http://localhost:5240` — suba o `SkeletonApp.Api` antes). `npm test` roda os specs (Vitest).
+Rodar localmente: `npm start` (proxy.dev.conf.json encaminha `/v1` e `/health` para `http://localhost:5240` — suba o `SkeletonApp.Api` antes). `npm test` roda os specs (Vitest).
 
 ## Regra de ouro
 
@@ -44,7 +44,7 @@ Esqueletos prontos por tipo de arquivo, já com `OnPush`, signals, `inject()` e 
 
 O front foi construído para conviver com estas lacunas atuais da API — não são bugs do frontend:
 - Sem cookie HttpOnly para o refresh token: ele persiste em `localStorage` (ver o comentário em `auth/application/facade/auth.facade.ts`).
-- Em produção o CORS depende de `Cors:AllowedOrigins` estar configurado no backend, ou de servir front e API na mesma origem; em dev o `proxy.conf.json` cobre isso.
+- Em produção o CORS depende de `Cors:AllowedOrigins` estar configurado no backend, ou de servir front e API na mesma origem; em dev o proxy cobre isso.
 
 ## Tooling ainda não configurado
 

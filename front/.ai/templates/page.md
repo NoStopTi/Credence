@@ -4,26 +4,26 @@ Vive em `<feature>/presentation/page/` (ver [folder.rules.md](../rules/folder.ru
 
 ```ts
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { EmployeeFacade } from '../../application/facade/employee.facade';
-import { EmployeeCardComponent } from '../components/employee-card/employee-card.component';
+import { ProductFacade } from '../../application/facade/product.facade';
+import { ProductCardComponent } from '../components/product-card/product-card.component';
 
 @Component({
-  selector: 'app-employee-list-page',
+  selector: 'app-product-list-page',
   standalone: true,
-  imports: [EmployeeCardComponent],
+  imports: [ProductCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (facade.isLoading()) {
       <p>Carregando...</p>
     } @else {
-      @for (employee of facade.employees(); track employee.id) {
-        <app-employee-card [employee]="employee" />
+      @for (product of facade.products(); track product.id) {
+        <app-product-card [product]="product" />
       }
     }
   `,
 })
-export class EmployeeListPage implements OnInit {
-  protected readonly facade = inject(EmployeeFacade);
+export class ProductListPage implements OnInit {
+  protected readonly facade = inject(ProductFacade);
 
   ngOnInit(): void {
     void this.facade.search('');

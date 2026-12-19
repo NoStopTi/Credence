@@ -6,25 +6,25 @@ Vive em: `<feature>/presentation/components/<nome>/` ou `<feature>/presentation/
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 @Component({
-  selector: 'app-employee-card',
+  selector: 'app-product-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (employee(); as employee) {
+    @if (product(); as product) {
       <article>
-        <h3>{{ employee.name }}</h3>
+        <h3>{{ product.name }}</h3>
         <p>{{ statusLabel() }}</p>
-        <button type="button" (click)="select.emit(employee.id)">Selecionar</button>
+        <button type="button" (click)="select.emit(product.id)">Selecionar</button>
       </article>
     }
   `,
 })
-export class EmployeeCardComponent {
-  readonly employee = input.required<Employee>();
+export class ProductCardComponent {
+  readonly product = input.required<Product>();
   readonly select = output<string>();
 
   protected readonly statusLabel = computed(() =>
-    this.employee().active ? 'Ativo' : 'Inativo',
+    this.product().active ? 'Ativo' : 'Inativo',
   );
 }
 ```

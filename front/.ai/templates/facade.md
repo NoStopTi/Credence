@@ -4,17 +4,17 @@ Vive em: `<feature>/application/facade/` (ver [folder.rules.md](../rules/folder.
 
 ```ts
 import { inject, Injectable, signal } from '@angular/core';
-import { SearchEmployeeUseCase } from '../use-cases/search-employee.use-case';
-import { CreateEmployeeUseCase } from '../use-cases/create-employee.use-case';
-import type { Employee } from '../../domain/models/employee.model';
+import { SearchProductUseCase } from '../use-cases/search-product.use-case';
+import { CreateProductUseCase } from '../use-cases/create-product.use-case';
+import type { Product } from '../../domain/models/product.model';
 
 @Injectable({ providedIn: 'root' })
-export class EmployeeFacade {
-  private readonly searchEmployeeUseCase = inject(SearchEmployeeUseCase);
-  private readonly createEmployeeUseCase = inject(CreateEmployeeUseCase);
+export class ProductFacade {
+  private readonly searchProductUseCase = inject(SearchProductUseCase);
+  private readonly createProductUseCase = inject(CreateProductUseCase);
 
-  private readonly _employees = signal<readonly Employee[]>([]);
-  readonly employees = this._employees.asReadonly();
+  private readonly _products = signal<readonly Product[]>([]);
+  readonly products = this._products.asReadonly();
 
   private readonly _isLoading = signal(false);
   readonly isLoading = this._isLoading.asReadonly();
@@ -22,15 +22,15 @@ export class EmployeeFacade {
   async search(term: string): Promise<void> {
     this._isLoading.set(true);
     try {
-      this._employees.set(await this.searchEmployeeUseCase.execute(term));
+      this._products.set(await this.searchProductUseCase.execute(term));
     } finally {
       this._isLoading.set(false);
     }
   }
 
   async create(input: { name: string; email: string }): Promise<void> {
-    const employee = await this.createEmployeeUseCase.execute(input);
-    this._employees.update((list) => [...list, employee]);
+    const product = await this.createProductUseCase.execute(input);
+    this._products.update((list) => [...list, product]);
   }
 }
 ```

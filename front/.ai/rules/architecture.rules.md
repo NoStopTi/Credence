@@ -34,6 +34,6 @@ Infrastructure
 
 ## Exemplo de fluxo
 
-`EmployeeListPage` → `EmployeeFacade` → `SearchEmployeesUseCase` → `EmployeeRepository` (interface, Domain) → `HttpEmployeeRepository` (implementação, Infrastructure).
+`ProductListPage` → `ProductFacade` → `SearchProductsUseCase` → `ProductRepository` (interface, Domain) → `HttpProductRepository` (implementação, Infrastructure).
 
 Veja [folder.rules.md](folder.rules.md) para onde cada arquivo vive no disco e [templates/](../templates/) para esqueletos prontos de cada camada.

@@ -2,7 +2,7 @@
 
 Fonte da verdade visual do projeto. Qualquer componente, tela ou estilo gerado — por IA ou por humano — deve estar em conformidade com este documento antes de ser considerado pronto. Complementa [ROLE.md](ROLE.md) (quem você é) e [.ai/skills/ux-ui.md](skills/ux-ui.md) (como você trabalha).
 
-As cores de marca abaixo refletem a identidade visual oficial da No Stop TI (verde-petróleo + preto, ver `D:\Projects\site\logos`). Qualquer nova cor de marca deve seguir a mesma estrutura de tokens (nomes semânticos, escala, contraste).
+As cores e a fonte são a identidade do sistema e vivem em `src/theme.css`. Uma cor nova segue a mesma estrutura de tokens (nomes semânticos, escala, contraste).
 
 ---
 
@@ -100,7 +100,7 @@ Poucas sombras, discretas: `shadow-sm`, `shadow`, `shadow-md`. Evitar sombras ex
 | `lg` | 1024px | Desktop |
 | `xl` | 1280px | Desktop grande |
 
-Projeto corporativo (dashboards/ERP/CRM) → **Desktop first**, depois Tablet, depois Mobile. Portais públicos/landing pages (ex. a home de marketing) → Mobile first. Decida por tela, documente a decisão no PR quando não for óbvia.
+Projeto corporativo (dashboards/ERP/CRM) → **Desktop first**, depois Tablet, depois Mobile. Portais públicos/landing pages → Mobile first. Decida por tela, documente a decisão no PR quando não for óbvia.
 
 ### 3.7 Ícones
 

@@ -3,57 +3,57 @@
 Interface vive em `<feature>/domain/repositories/` (Domain, sem Angular). Implementação vive em `<feature>/infrastructure/repositories/` (ver [folder.rules.md](../rules/folder.rules.md), [architecture.rules.md](../rules/architecture.rules.md)).
 
 ```ts
-// domain/repositories/employee.repository.ts — TypeScript puro, sem @angular/*
+// domain/repositories/product.repository.ts — TypeScript puro, sem @angular/*
 import { InjectionToken } from '@angular/core';
-import type { Employee } from '../models/employee.model';
+import type { Product } from '../models/product.model';
 
-export interface EmployeeRepository {
-  search(term: string): Promise<Employee[]>;
-  create(input: { name: string; email: string }): Promise<Employee>;
+export interface ProductRepository {
+  search(term: string): Promise<Product[]>;
+  create(input: { name: string; email: string }): Promise<Product>;
 }
 
-export const EMPLOYEE_REPOSITORY = new InjectionToken<EmployeeRepository>('EmployeeRepository');
+export const PRODUCT_REPOSITORY = new InjectionToken<ProductRepository>('ProductRepository');
 ```
 
 ```ts
-// infrastructure/repositories/http-employee.repository.ts
+// infrastructure/repositories/http-product.repository.ts
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import type { EmployeeRepository } from '../../domain/repositories/employee.repository';
-import type { Employee } from '../../domain/models/employee.model';
-import type { EmployeeResponseDto } from '../dtos/employee-response.dto';
-import { toEmployee } from '../mappers/employee.mapper';
+import type { ProductRepository } from '../../domain/repositories/product.repository';
+import type { Product } from '../../domain/models/product.model';
+import type { ProductResponseDto } from '../dtos/product-response.dto';
+import { toProduct } from '../mappers/product.mapper';
 
 @Injectable({ providedIn: 'root' })
-export class HttpEmployeeRepository implements EmployeeRepository {
+export class HttpProductRepository implements ProductRepository {
   private readonly http = inject(HttpClient);
 
-  async search(term: string): Promise<Employee[]> {
+  async search(term: string): Promise<Product[]> {
     const response = await firstValueFrom(
-      this.http.get<EmployeeResponseDto[]>('/api/employees', { params: { term } }),
+      this.http.get<ProductResponseDto[]>('/api/products', { params: { term } }),
     );
-    return response.map(toEmployee);
+    return response.map(toProduct);
   }
 
-  async create(input: { name: string; email: string }): Promise<Employee> {
+  async create(input: { name: string; email: string }): Promise<Product> {
     const response = await firstValueFrom(
-      this.http.post<EmployeeResponseDto>('/api/employees', input),
+      this.http.post<ProductResponseDto>('/api/products', input),
     );
-    return toEmployee(response);
+    return toProduct(response);
   }
 }
 ```
 
 ```ts
 // providers (registro da implementação contra a interface do Domain)
-{ provide: EMPLOYEE_REPOSITORY, useClass: HttpEmployeeRepository }
+{ provide: PRODUCT_REPOSITORY, useClass: HttpProductRepository }
 ```
 
 ## Checklist antes de finalizar
 
 - [ ] Interface no Domain, sem nenhum import de `@angular/*`/`rxjs`.
-- [ ] Implementação concreta só em Infrastructure, nomeada `<Origem>XxxRepository` (`HttpEmployeeRepository`).
+- [ ] Implementação concreta só em Infrastructure, nomeada `<Origem>XxxRepository` (`HttpProductRepository`).
 - [ ] Mapeamento DTO → Model isolado em um mapper, nunca DTO vazando para Domain/Application/Presentation.
 - [ ] Registrado via `InjectionToken` + `provide`/`useClass`, nunca instanciado com `new` em um Use Case.
 - [ ] Teste com HTTP mockado cobrindo 100% dos métodos — ver [testing.rules.md](../rules/testing.rules.md).

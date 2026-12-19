@@ -8,7 +8,7 @@ Cada classe (service, use case, facade, repository) tem um único motivo para mu
 
 ❌ Nunca
 ```ts
-class EmployeeService {
+class ProductService {
   create() {}
   update() {}
   delete() {}
@@ -19,7 +19,7 @@ class EmployeeService {
 ```
 
 ✅ Sempre — dividir em use cases de responsabilidade única:
-`CreateEmployeeUseCase`, `UpdateEmployeeUseCase`, `DeleteEmployeeUseCase`, `SearchEmployeeUseCase`. Ver [templates/service.md](../templates/service.md).
+`CreateProductUseCase`, `UpdateProductUseCase`, `DeleteProductUseCase`, `SearchProductUseCase`. Ver [templates/service.md](../templates/service.md).
 
 ## O — Open/Closed
 
@@ -27,11 +27,11 @@ Novo comportamento é adicionado via nova implementação de uma interface (ex. 
 
 ## L — Liskov Substitution
 
-Qualquer implementação de uma interface do Domain (ex. `EmployeeRepository`) deve ser substituível por outra (ex. `HttpEmployeeRepository` por `FakeEmployeeRepository` em teste) sem quebrar o comportamento esperado pelo consumidor.
+Qualquer implementação de uma interface do Domain (ex. `ProductRepository`) deve ser substituível por outra (ex. `HttpProductRepository` por `FakeProductRepository` em teste) sem quebrar o comportamento esperado pelo consumidor.
 
 ## I — Interface Segregation
 
-Interfaces de repositório/serviço pequenas e coesas. Não force um consumidor a depender de métodos que não usa (evitar uma `EmployeeRepository` "canivete suíço" com 20 métodos quando o Use Case só precisa de 2).
+Interfaces de repositório/serviço pequenas e coesas. Não force um consumidor a depender de métodos que não usa (evitar uma `ProductRepository` "canivete suíço" com 20 métodos quando o Use Case só precisa de 2).
 
 ## D — Dependency Inversion
 
