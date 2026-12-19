@@ -1,8 +1,8 @@
-# Credence — Front
+# SkeletonApp — Front
 
-Frontend Angular 21 (standalone, zoneless, Tailwind CSS v4, Signal Forms) do produto Credence — identidade e acesso seguro, consumindo a API .NET em `../back` (bounded context `UserContext`: registro, login, 2FA/TOTP, confirmação de e-mail, reset de senha, lock/unlock de conta). Este repositório tem uma "constituição" de engenharia em `.ai/`, para que qualquer IA (Claude Code, Copilot, Cursor) e qualquer novo desenvolvedor sigam a mesma arquitetura.
+Frontend Angular 22 (standalone, zoneless, Tailwind CSS v4, Signal Forms) que consome a API .NET em `../back` (bounded context `UserContext`: registro, login, 2FA/TOTP, confirmação de e-mail, reset de senha, lock/unlock de conta). Este repositório tem uma "constituição" de engenharia em `.ai/`, para que qualquer IA (Claude Code, Copilot, Cursor) e qualquer novo desenvolvedor sigam a mesma arquitetura.
 
-Rodar localmente: `npm start` (proxy.conf.json encaminha `/v1` e `/health` para `http://localhost:5240` — suba o `Credence.Api` antes). `npm test` roda os specs (Vitest).
+Rodar localmente: `npm start` (proxy.dev.conf.json encaminha `/v1` e `/health` para `http://localhost:5240` — suba o `SkeletonApp.Api` antes). `npm test` roda os specs (Vitest).
 
 ## Regra de ouro
 
@@ -35,13 +35,16 @@ Esqueletos prontos por tipo de arquivo, já com `OnPush`, signals, `inject()` e 
 
 `.agents/skills/angular-developer/` (instalada via `skills-lock.json`, fonte: `angular/skills` no GitHub) cobre a documentação oficial e a API moderna do Angular (signals, inputs/outputs, DI, routing, forms, testes, CLI). As rules em `.ai/rules/` são complementares a ela: a skill documenta o "como" da API; as rules fixam a "política" obrigatória deste projeto (o que sempre/nunca usar, e a arquitetura por trás). Quando uma rule linkar para `references/*.md` dessa skill, siga o link para o detalhe técnico completo.
 
+## Áreas de gestão de identidade
+
+- `admin/` — gestão completa, protegida por `identity.admin`: listagem de usuários com busca e filtro por papel, criação/edição de usuário, atribuição de papéis, bloqueio/desbloqueio, redefinição de senha, confirmação de e-mail, encerramento de sessões, desativação de 2FA e exclusão; CRUD de papéis com seletor de permissões agrupado; CRUD de clients machine-to-machine, incluindo rotação de secret.
+- `account/` — autoatendimento do usuário logado: `profile` (nome, papéis e permissões efetivas, troca de senha) e `security` (2FA).
+
 ## Pendências conhecidas (backend)
 
 O front foi construído para conviver com estas lacunas atuais da API — não são bugs do frontend:
-- Sem CORS no backend (contornado em dev via `proxy.conf.json`; produção precisa de CORS real ou same-origin).
-- Sem `GET /me` — a sessão é reconstruída decodificando o JWT no cliente (`auth/domain/jwt-decode.ts`).
-- Sem listagem de usuários — `/admin` é uma ferramenta utilitária (ID informado manualmente), não uma gestão completa.
-- Sem claim de role no JWT — a rota `/admin` só exige estar autenticado, não uma role específica.
+- Sem cookie HttpOnly para o refresh token: ele persiste em `localStorage` (ver o comentário em `auth/application/facade/auth.facade.ts`).
+- Em produção o CORS depende de `Cors:AllowedOrigins` estar configurado no backend, ou de servir front e API na mesma origem; em dev o proxy cobre isso.
 
 ## Tooling ainda não configurado
 

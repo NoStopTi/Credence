@@ -41,6 +41,9 @@ export interface AuthRepository {
   confirmTwoFactor(secret: string, code: string): Promise<void>;
   verifyTwoFactor(input: VerifyTwoFactorInput): Promise<LoginResult>;
   disableTwoFactor(code: string): Promise<void>;
+
+  /** Revoga o refresh token no servidor. Sem isso, sair no navegador não encerra a sessão. */
+  logout(): Promise<void>;
 }
 
 export const AUTH_REPOSITORY = new InjectionToken<AuthRepository>('AuthRepository');

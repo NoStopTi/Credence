@@ -4,11 +4,11 @@
 
 ✅ Sempre — [Conventional Commits](https://www.conventionalcommits.org/):
 ```
-feat(employee): adiciona busca por status
+feat(product): adiciona busca por status
 fix(auth): corrige refresh de token expirado
 chore(deps): atualiza angular para v20
-refactor(employee): extrai CreateEmployeeUseCase
-test(employee): cobre EmployeeRepository
+refactor(product): extrai CreateProductUseCase
+test(product): cobre ProductRepository
 ```
 
 ## Branches

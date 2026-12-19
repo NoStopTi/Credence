@@ -36,13 +36,11 @@
 
       <div>
         <label for="password" class="mb-1 block text-sm font-medium text-text">Senha</label>
-        <input
-          id="password"
-          type="password"
+        <app-password-input
+          inputId="password"
           autocomplete="new-password"
-          [formField]="registerForm.password"
-          aria-describedby="password-help"
-          class="w-full rounded-lg border border-border px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          describedBy="password-help"
+          [field]="registerForm.password"
         />
         <p id="password-help" class="mt-1 text-xs text-text-muted">
           Mínimo de 8 caracteres, com maiúscula, minúscula, número e caractere especial.
@@ -56,12 +54,10 @@
         <label for="confirmPassword" class="mb-1 block text-sm font-medium text-text"
           >Confirmar senha</label
         >
-        <input
-          id="confirmPassword"
-          type="password"
+        <app-password-input
+          inputId="confirmPassword"
           autocomplete="new-password"
-          [formField]="registerForm.confirmPassword"
-          class="w-full rounded-lg border border-border px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          [field]="registerForm.confirmPassword"
         />
         @if (registerForm.confirmPassword().touched() && registerForm.confirmPassword().invalid()) {
           <p class="mt-1 text-sm text-error">
@@ -71,7 +67,10 @@
       </div>
 
       @if (errorMessage()) {
-        <p class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
+        <p
+          class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error"
+          role="alert"
+        >
           {{ errorMessage() }}
         </p>
       }
@@ -79,7 +78,7 @@
       <button
         type="submit"
         [disabled]="isSubmitting()"
-        class="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+        class="w-full rounded-lg bg-primary px-4 py-2.5 font-medium text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {{ isSubmitting() ? 'Criando conta...' : 'Criar conta' }}
       </button>

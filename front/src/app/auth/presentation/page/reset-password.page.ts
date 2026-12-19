@@ -1,16 +1,25 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { form, FormField, maxLength, minLength, pattern, required, submit, validate } from '@angular/forms/signals';
+import {
+  form,
+  maxLength,
+  minLength,
+  pattern,
+  required,
+  submit,
+  validate,
+} from '@angular/forms/signals';
 import { AuthFacade } from '../../application/facade/auth.facade';
 import { extractApiErrorMessage } from '../../../shared/http/api-error';
 import { AuthCardComponent } from '../components/auth-card/auth-card.component';
+import { PasswordInputComponent } from '../../../shared/ui/password-input/password-input.component';
 
 const PASSWORD_COMPLEXITY = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/;
 
 @Component({
   selector: 'app-reset-password-page',
   standalone: true,
-  imports: [FormField, RouterLink, AuthCardComponent],
+  imports: [RouterLink, AuthCardComponent, PasswordInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reset-password.page.html',
 })

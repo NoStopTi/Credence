@@ -4,33 +4,33 @@ Estrutura **feature-first + Clean Architecture**. Cada feature é uma pasta auto
 
 ```
 src/app/
-└── employee/
+└── product/
     ├── application/
     │   ├── use-cases/
-    │   │   ├── create-employee.use-case.ts
-    │   │   ├── search-employee.use-case.ts
+    │   │   ├── create-product.use-case.ts
+    │   │   ├── search-product.use-case.ts
     │   │   └── ...
     │   └── facade/
-    │       └── employee.facade.ts
+    │       └── product.facade.ts
     │
     ├── domain/
     │   ├── models/
-    │   │   └── employee.model.ts
+    │   │   └── product.model.ts
     │   └── repositories/
-    │       └── employee.repository.ts        (interface)
+    │       └── product.repository.ts        (interface)
     │
     ├── infrastructure/
     │   ├── repositories/
-    │   │   └── http-employee.repository.ts    (implementação)
+    │   │   └── http-product.repository.ts    (implementação)
     │   └── dtos/
-    │       ├── create-employee-request.dto.ts
-    │       └── employee-response.dto.ts
+    │       ├── create-product-request.dto.ts
+    │       └── product-response.dto.ts
     │
     ├── presentation/
     │   ├── page/
-    │   │   └── employee-list.page.ts
+    │   │   └── product-list.page.ts
     │   ├── components/
-    │   │   └── employee-card/
+    │   │   └── product-card/
     │   ├── dialogs/
     │   ├── pipes/
     │   └── directives/

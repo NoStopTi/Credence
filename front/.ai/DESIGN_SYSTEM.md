@@ -1,8 +1,8 @@
-# Design System — Credence Front
+# Design System — SkeletonApp Front
 
 Fonte da verdade visual do projeto. Qualquer componente, tela ou estilo gerado — por IA ou por humano — deve estar em conformidade com este documento antes de ser considerado pronto. Complementa [ROLE.md](ROLE.md) (quem você é) e [.ai/skills/ux-ui.md](skills/ux-ui.md) (como você trabalha).
 
-As cores de marca abaixo refletem a identidade visual oficial da No Stop TI (verde-petróleo + preto, ver `D:\Projects\site\logos`). Qualquer nova cor de marca deve seguir a mesma estrutura de tokens (nomes semânticos, escala, contraste).
+As cores e a fonte são a identidade do sistema e vivem em `src/theme.css`. Uma cor nova segue a mesma estrutura de tokens (nomes semânticos, escala, contraste).
 
 ---
 
@@ -40,27 +40,23 @@ Nunca mais de uma ação primária por seção (ver §7 Botões).
 
 ### 3.1 Cor
 
-Paleta final da marca — **No Stop TI (verde-petróleo)** (ver `src/styles.css` para os valores de dark mode também):
+Os valores vivem só em `src/theme.css` (claro, escuro e alto contraste). Este documento não os repete.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--color-primary` | `#178A63` | Ação principal, links, foco de marca |
-| `--color-primary-hover` | `#0F6B4C` | Hover/active do primário |
-| `--color-secondary` | `#64748B` | Ações secundárias, elementos de apoio |
-| `--color-success` | `#16A34A` | Confirmação, sucesso |
-| `--color-warning` | `#D97706` | Alerta, atenção, acento de marca (usar com moderação) |
-| `--color-error` | `#DC2626` | Erro, ação destrutiva |
-| `--color-bg` | `#FFFFFF` | Fundo padrão |
-| `--color-bg-subtle` | `#F8FAFC` | Fundo de seções/cards secundários |
-| `--color-border` | `#E2E8F0` | Bordas discretas |
-| `--color-text` | `#0F172A` | Texto principal |
-| `--color-text-muted` | `#64748B` | Texto auxiliar/legenda |
+| Token | Uso |
+|---|---|
+| `--color-primary` / `-hover` | Ação principal, links, foco |
+| `--color-on-primary` | Texto e ícone sobre fundo `bg-primary` |
+| `--color-secondary` | Ações secundárias, elementos de apoio |
+| `--color-success` / `-warning` / `-error` | Confirmação, atenção, erro ou ação destrutiva |
+| `--color-bg` / `-bg-subtle` | Fundo padrão e de seções/cards secundários |
+| `--color-border` | Bordas discretas |
+| `--color-text` / `-text-muted` | Texto principal e auxiliar |
+| `--color-ink` / `-soft` / `-raised` / `-border` | Superfície escura (cabeçalho, rodapé, autenticação) |
+| `--color-ink-text` / `-muted` | Texto sobre a superfície escura |
+| `--color-accent` / `-hover` | Acento, só sobre a superfície escura; no fundo claro use `--color-primary` |
+| `--color-particle` / `-link` | Campo de partículas |
 
-Regras:
-- Uma cor principal, uma secundária, três semânticas (sucesso/alerta/erro). Nada além disso sem justificativa.
-- Muito branco, muito espaço vazio — evitar interfaces "pesadas".
 - Todo par texto/fundo deve atingir contraste mínimo AA (ver §11).
-- Dark mode (quando aplicável) espelha os mesmos tokens semânticos com valores próprios — nunca `#000`/`#fff` puros.
 
 ### 3.2 Tipografia
 
@@ -104,7 +100,7 @@ Poucas sombras, discretas: `shadow-sm`, `shadow`, `shadow-md`. Evitar sombras ex
 | `lg` | 1024px | Desktop |
 | `xl` | 1280px | Desktop grande |
 
-Projeto corporativo (dashboards/ERP/CRM) → **Desktop first**, depois Tablet, depois Mobile. Portais públicos/landing pages (ex. a home de marketing) → Mobile first. Decida por tela, documente a decisão no PR quando não for óbvia.
+Projeto corporativo (dashboards/ERP/CRM) → **Desktop first**, depois Tablet, depois Mobile. Portais públicos/landing pages → Mobile first. Decida por tela, documente a decisão no PR quando não for óbvia.
 
 ### 3.7 Ícones
 
@@ -181,10 +177,10 @@ Todo componente visual é reutilizável e vive em `presentation/components/` da 
 
 Este projeto usa **Tailwind CSS v4** — configuração via CSS (`@theme` em `src/styles.css`), **nunca** `tailwind.config.js` nem diretivas `@tailwind base/components/utilities` (isso é v3 e quebra o build v4). Ver [tailwind-css.md](../.agents/skills/angular-developer/references/tailwind-css.md).
 
-- Tokens deste documento (§3.1) declarados em `@theme { --color-primary: #178A63; ... }` — o Tailwind v4 gera automaticamente as classes utilitárias (`bg-primary`, `text-primary`, `border-primary` etc.). Nunca hexadecimais soltos direto na classe (`bg-[#178A63]`), sempre o token semântico.
+- Tokens deste documento (§3.1) declarados em `@theme { --color-primary: ...; }` — o Tailwind v4 gera automaticamente as classes utilitárias (`bg-primary`, `text-primary`, `border-primary` etc.). Nunca hexadecimais soltos direto na classe (`bg-[#...]`), sempre o token semântico.
 - Espaçamento e raio de borda **não** têm tokens customizados — a escala padrão do Tailwind (`p-1`…`p-20`, `rounded-sm`…`rounded-2xl`) já corresponde à escala de 8px e aos raios de §3.4; use as classes padrão diretamente.
-- Fonte: `--font-sans: 'Inter', ...` em `@theme`, aplicada globalmente via `body { font-family: var(--font-sans); }`.
-- Dark mode: mesmos tokens redefinidos dentro de `@media (prefers-color-scheme: dark) { :root { ... } }` no mesmo `styles.css` — nunca uma segunda folha de estilos paralela.
+- Fonte: `--font-sans: 'Inter', ...` em `@theme` (`theme.css`), aplicada globalmente via `body { font-family: var(--font-sans); }`.
+- Dark mode: mesmos tokens redefinidos dentro de `@media (prefers-color-scheme: dark) { :root { ... } }` no mesmo `theme.css` — nunca uma segunda folha de tokens paralela.
 - Componentes Angular consomem as classes utilitárias no template; estilos verdadeiramente específicos do componente (que não se repetem) ficam no `styles`/`styleUrl` do componente, respeitando [css.rules.md](rules/css.rules.md).
 - Nunca duplicar um valor de cor fora da escala de tokens — se precisar de uma cor nova, ela entra no `@theme`, não numa classe arbitrária isolada.
 

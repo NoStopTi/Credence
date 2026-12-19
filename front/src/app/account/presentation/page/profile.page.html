@@ -1,0 +1,170 @@
+<div [class]="pageClass">
+  <h1 [class]="titleClass">{{ labels.title }}</h1>
+
+  @if (loadError()) {
+    <p [class]="errorClass" role="alert">{{ loadError() }}</p>
+  }
+
+  <!-- Identificação -->
+  <section [class]="sectionClass">
+    <h2 class="text-lg font-semibold text-text">{{ labels.identification }}</h2>
+
+    <form class="mt-4 space-y-4" (submit)="$event.preventDefault(); onSaveProfile()">
+      <div>
+        <label [class]="labelClass" for="profile-name">{{ labels.name }}</label>
+        <input
+          id="profile-name"
+          type="text"
+          autocomplete="name"
+          [formField]="profileForm.name"
+          [class]="inputClass + ' sm:max-w-md'"
+        />
+        @if (profileForm.name().touched() && profileForm.name().invalid()) {
+          <p [class]="fieldErrorClass">{{ profileForm.name().errors()[0]?.message }}</p>
+        }
+      </div>
+
+      <div>
+        <label [class]="labelClass" for="profile-email">{{ labels.email }}</label>
+        <input
+          id="profile-email"
+          type="email"
+          readonly
+          [value]="profile()?.email ?? ''"
+          [class]="inputClass + ' sm:max-w-md'"
+        />
+        <p class="mt-1 text-xs text-text-muted">{{ labels.emailHint }}</p>
+      </div>
+
+      <button type="submit" [disabled]="isLoading()" [class]="primaryButtonClass">
+        {{ labels.save }}
+      </button>
+    </form>
+
+    @if (profileError()) {
+      <p [class]="errorClass" role="alert">{{ profileError() }}</p>
+    }
+    @if (profileMessage()) {
+      <p [class]="successClass" role="status">{{ profileMessage() }}</p>
+    }
+  </section>
+
+  <!-- Acesso -->
+  @if (profile(); as me) {
+    <section [class]="sectionClass">
+      <h2 class="text-lg font-semibold text-text">{{ labels.access }}</h2>
+
+      <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-text-muted">{{ labels.emailConfirmedLabel }}</dt>
+          <dd class="text-text">{{ me.isEmailConfirmed ? labels.yes : labels.no }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.twoFactorLabel }}</dt>
+          <dd class="text-text">{{ me.twoFactorEnabled ? labels.yes : labels.no }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.passwordExpiresLabel }}</dt>
+          <dd class="text-text">
+            {{ me.passwordExpiresAt | dateBr }}
+            @if (me.isPasswordExpired) {
+              <span class="ml-1 text-error">({{ labels.passwordExpiredLabel }})</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.createdAtLabel }}</dt>
+          <dd class="text-text">{{ me.createdAt | dateBr }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.lastLoginLabel }}</dt>
+          <dd class="text-text">
+            {{ me.lastLoginAt ? (me.lastLoginAt | dateTimeBr) : labels.never }}
+          </dd>
+        </div>
+      </dl>
+
+      <h3 class="mt-6 text-sm font-semibold text-text">{{ labels.rolesLabel }}</h3>
+      @if (me.roleNames.length > 0) {
+        <div class="mt-2 flex flex-wrap gap-1">
+          @for (role of me.roleNames; track role) {
+            <span [class]="badgeClass">{{ role }}</span>
+          }
+        </div>
+      } @else {
+        <p class="mt-2 text-sm text-text-muted">{{ labels.noRoles }}</p>
+      }
+
+      <h3 class="mt-6 text-sm font-semibold text-text">{{ labels.permissionsLabel }}</h3>
+      @if (me.permissionCodes.length > 0) {
+        <div class="mt-2 flex flex-wrap gap-1">
+          @for (code of me.permissionCodes; track code) {
+            <span class="rounded-full bg-bg px-2 py-1 font-mono text-xs text-text">{{ code }}</span>
+          }
+        </div>
+      } @else {
+        <p class="mt-2 text-sm text-text-muted">{{ labels.noPermissions }}</p>
+      }
+    </section>
+  }
+
+  <!-- Troca de senha -->
+  <section [class]="sectionClass">
+    <h2 class="text-lg font-semibold text-text">{{ labels.passwordSection }}</h2>
+
+    <form class="mt-4 space-y-4 sm:max-w-md" (submit)="$event.preventDefault(); onChangePassword()">
+      <div>
+        <label [class]="labelClass" for="current-password">{{ labels.currentPassword }}</label>
+        <input
+          id="current-password"
+          type="password"
+          autocomplete="current-password"
+          [formField]="passwordForm.currentPassword"
+          [class]="inputClass"
+        />
+        @if (passwordForm.currentPassword().touched() && passwordForm.currentPassword().invalid()) {
+          <p [class]="fieldErrorClass">{{ passwordForm.currentPassword().errors()[0]?.message }}</p>
+        }
+      </div>
+
+      <div>
+        <label [class]="labelClass" for="new-password">{{ labels.newPassword }}</label>
+        <input
+          id="new-password"
+          type="password"
+          autocomplete="new-password"
+          [formField]="passwordForm.newPassword"
+          [class]="inputClass"
+        />
+        @if (passwordForm.newPassword().touched() && passwordForm.newPassword().invalid()) {
+          <p [class]="fieldErrorClass">{{ passwordForm.newPassword().errors()[0]?.message }}</p>
+        }
+      </div>
+
+      <div>
+        <label [class]="labelClass" for="confirm-password">{{ labels.confirmPassword }}</label>
+        <input
+          id="confirm-password"
+          type="password"
+          autocomplete="new-password"
+          [formField]="passwordForm.confirmPassword"
+          [class]="inputClass"
+        />
+        @if (passwordForm.confirmPassword().touched() && passwordForm.confirmPassword().invalid()) {
+          <p [class]="fieldErrorClass">{{ passwordForm.confirmPassword().errors()[0]?.message }}</p>
+        }
+      </div>
+
+      <button type="submit" [disabled]="isLoading()" [class]="primaryButtonClass">
+        {{ labels.changePassword }}
+      </button>
+    </form>
+
+    @if (passwordError()) {
+      <p [class]="errorClass" role="alert">{{ passwordError() }}</p>
+    }
+    @if (passwordMessage()) {
+      <p [class]="successClass" role="status">{{ passwordMessage() }}</p>
+    }
+  </section>
+</div>

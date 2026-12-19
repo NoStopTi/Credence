@@ -1,5 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { AUTH_REPOSITORY, type VerifyTwoFactorInput } from '../../domain/repositories/auth.repository';
+import {
+  AUTH_REPOSITORY,
+  type VerifyTwoFactorInput,
+} from '../../domain/repositories/auth.repository';
 import type { LoginResult } from '../../domain/models/session.model';
 
 @Injectable({ providedIn: 'root' })

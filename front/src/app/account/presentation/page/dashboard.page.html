@@ -1,6 +1,8 @@
 <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-  <h1 class="text-3xl font-semibold text-text">Olá, {{ accountFacade.session()?.name }}</h1>
-  <p class="mt-2 text-text-muted">Bem-vindo ao seu painel No Stop TI.</p>
+  <h1 class="text-2xl font-semibold text-text sm:text-3xl">
+    Olá, {{ accountFacade.session()?.name }}
+  </h1>
+  <p class="mt-2 text-text-muted">Bem-vindo ao seu painel.</p>
 
   <div class="mt-8 grid gap-5 sm:grid-cols-2">
     <div class="rounded-2xl bg-bg-subtle p-6">
@@ -54,13 +56,12 @@
       </span>
       <h2 class="mt-4 text-lg font-semibold text-text">Segurança</h2>
       <p class="mt-2 text-sm text-text-muted">
-        Ative a verificação em duas etapas para proteger sua conta contra acessos não
-        autorizados.
+        Ative a verificação em duas etapas para proteger sua conta contra acessos não autorizados.
       </p>
       <a
         routerLink="/account/security"
         aria-label="Gerenciar segurança"
-        class="mt-5 inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white hover:bg-primary-hover"
+        class="mt-5 inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-on-primary hover:bg-primary-hover"
       >
         <svg
           width="18"

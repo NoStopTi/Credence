@@ -5,8 +5,12 @@ import { AUTH_REPOSITORY, type AuthRepository } from '../../domain/repositories/
 
 describe('DisableTwoFactorUseCase', () => {
   it('delega o code para o repositório', async () => {
-    const repository: Partial<AuthRepository> = { disableTwoFactor: vi.fn().mockResolvedValue(undefined) };
-    TestBed.configureTestingModule({ providers: [{ provide: AUTH_REPOSITORY, useValue: repository }] });
+    const repository: Partial<AuthRepository> = {
+      disableTwoFactor: vi.fn().mockResolvedValue(undefined),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: AUTH_REPOSITORY, useValue: repository }],
+    });
 
     await TestBed.inject(DisableTwoFactorUseCase).execute('123456');
 

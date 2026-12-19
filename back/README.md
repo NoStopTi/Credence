@@ -1,84 +1,49 @@
-# Credence.Api
+# SkeletonApp.Api
 
-Serviço de identidade (Auth API) — autentica usuários humanos (frontend) e clientes
-machine-to-machine (ex.: `Conductor.Ws`), emitindo JWTs consumidos por outras APIs do
-ecossistema (hoje: `CustomerEmployeeAC.Api`, num repositório separado).
+Emite e valida os tokens do sistema, para usuários e para clients de API.
 
 ## Stack
 
-- .NET 9 / ASP.NET Core Minimal APIs
-- Clean Architecture: `Credence.Domain` / `Credence.Application` / `Credence.Infrastructure` / `Credence.Api`
-- MySQL via `Pomelo.EntityFrameworkCore.MySql`
-- Mediator próprio (sem MediatR) em `Credence.Application/SharedContext/Mediator`
-- `FluentValidation`, `BCrypt.Net-Next`, `Otp.NET` (2FA/TOTP), `MailKit` (e-mail), `System.IdentityModel.Tokens.Jwt`
-- `Credence.Domain.Tests` (xUnit) — testes unitários da camada de domínio
+- .NET 11, ASP.NET Core Minimal APIs
+- Camadas: `Domain` / `Application` / `Infrastructure` / `Api`
+- PostgreSQL (`Npgsql.EntityFrameworkCore.PostgreSQL`), mediator próprio, `FluentValidation`, `BCrypt.Net-Next`,
+  `Otp.NET`, `MailKit`
+- `SkeletonApp.Domain.Tests` (xUnit v3)
 
-## Configuração obrigatória
+## Configuração
 
-### Segredos locais via `back/.env`
+O `.env` fica na raiz do sistema (modelo em `.env.example`) e é lido pela API e pelo `dotnet ef`.
+Em HOM e PRO, use variáveis de ambiente reais.
 
-Nenhum segredo vive em `appsettings.json` — o `Credence.Api` carrega `back/.env`
-automaticamente na inicialização (via `DotNetEnv`, tanto em `Program.cs` quanto em
-`DesignTimeDbContextFactory`), então basta copiar o modelo e preencher:
+| Variável | Para quê |
+|---|---|
+| `DATABASE_ENVIRONMENT` | `DEV`, `HOM` ou `PRO`. Obrigatória: sem ela a API não sobe |
+| `SKELETON-APP-DEV` / `-HOM` / `-PRO` | Connection string de cada ambiente; preencha só a do próprio |
+| `Authentication__Jwt__SecretKey` | Assinatura dos tokens, 32 caracteres ou mais |
+| `Encryption__Key` | 32 bytes em base64; cifra o segredo do 2FA. Perdeu a chave, perdeu o 2FA |
+| `App__PublicUrl` | Endereço das telas, usado nos links dos e-mails |
+| `Email__*` | SMTP. `UseSsl=false` só em desenvolvimento |
 
-```powershell
-cp back/.env.example back/.env
-# editar back/.env com os valores reais
-```
+CORS: só as origens de `Cors:AllowedOrigins`. Sem nenhuma, nada é liberado.
 
-`back/.env` está no `.gitignore` — nunca é versionado. `back/.env.example` documenta as
-chaves esperadas e pode ser versionado com segurança.
-
-### Connection string
-
-A connection string do MySQL **não** vem de `appsettings.json` — vem de uma variável de
-ambiente, escolhida por prioridade `prod-credence-cs` > `dev-credence-cs` > `homo-credence-cs`
-(a primeira definida vence). Sem nenhuma delas definida, a aplicação falha ao iniciar.
-Em desenvolvimento local, defina `dev-credence-cs` em `back/.env`.
-
-Em homologação/produção (fora do fluxo de `.env`), a variável correspondente é definida
-diretamente no ambiente (ex.: `docker-compose-homo.yaml`).
-
-### JWT, e-mail e demais segredos
-
-`Authentication:Jwt:SecretKey` e as credenciais SMTP em `appsettings.json` ficam em branco de
-propósito. Em desenvolvimento, preencha `Authentication__Jwt__SecretKey` e `Email__*` em
-`back/.env` (sintaxe padrão do ASP.NET Core, `__` separa níveis). Em homologação/produção,
-defina-as como variáveis de ambiente reais no ambiente de deploy — nunca editando o
-`appsettings.json` versionado.
-
-### CORS
-
-Origens do frontend liberadas via `Cors:AllowedOrigins` (array). Sem nenhuma origem
-configurada, nenhuma é liberada — não existe fallback permissivo. Em desenvolvimento,
-`appsettings.Development.json` já libera `http://localhost:4200`.
-
-## Build, testes & run
+## Build, testes e execução fora do Docker
 
 ```powershell
-dotnet build Credence.sln
-dotnet test Credence.Domain.Tests
-dotnet run --project Credence.Api
+dotnet build SkeletonApp.sln
+dotnet test SkeletonApp.sln
+dotnet watch run --project SkeletonApp.Api     # http://localhost:5240, documentação em /scalar/v1
 ```
 
-Requer as migrations aplicadas (usa a mesma variável de ambiente da connection string):
-
-```powershell
-dotnet ef database update --project Credence.Infrastructure --startup-project Credence.Api
-```
-
-## Documentação
-
-A arquitetura completa de autenticação/autorização — fluxos, catálogo de permissões,
-referência de endpoints, o runbook de provisionamento de máquinas e o de bootstrap do
-primeiro administrador — está em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-O histórico da revisão de arquitetura/segurança que corrigiu os problemas encontrados neste
-repositório está em [`docs/AUDIT.md`](docs/AUDIT.md).
+O banco e o Mailpit podem vir do compose: `docker compose --profile dev up -d db mail`.
 
 ## Migrations
 
-| Migration | O que adiciona |
-|---|---|
-| `20260724003000_first` | schema completo inicial (`users`, `roles`, `permissions`, `clients` e tabelas de junção) + seed das 17 permissões do catálogo |
-| `20260724010000_AddIdentityAdminRole` | permissão `identity.admin` + papel `Administrator` (com todas as permissões) — ver runbook de bootstrap em `docs/ARCHITECTURE.md` |
+```powershell
+dotnet tool restore          # uma vez: instala o dotnet-ef do projeto
+dotnet ef migrations add <Nome> --project SkeletonApp.Infrastructure --startup-project SkeletonApp.Api `
+  --output-dir SharedContext/Data/Migrations
+dotnet ef database update --project SkeletonApp.Infrastructure --startup-project SkeletonApp.Api
+```
+
+A API não aplica migration ao subir. O `database update` usa o banco de `DATABASE_ENVIRONMENT`:
+confira a variável antes de rodar.

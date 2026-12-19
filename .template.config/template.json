@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "SkeletonApp",
+  "classifications": ["Web", "Angular", "Identity"],
+  "identity": "SkeletonApp.Template",
+  "name": "Sistema base com login (.NET + Angular)",
+  "shortName": "skeleton-app",
+  "sourceName": "SkeletonApp",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "forms": {
+    "kebab": { "identifier": "kebabCase" },
+    "upper": { "identifier": "upperCase" },
+    "upperKebab": { "identifier": "chain", "steps": ["kebab", "upper"] }
+  },
+  "symbols": {
+    "kebabName": {
+      "type": "derived", "valueSource": "name", "valueTransform": "kebab",
+      "replaces": "skeleton-app", "fileRename": "skeleton-app"
+    },
+    "upperName": {
+      "type": "derived", "valueSource": "name", "valueTransform": "upperKebab",
+      "replaces": "SKELETON-APP"
+    },
+    "title": {
+      "type": "parameter", "datatype": "string", "isRequired": true,
+      "description": "Nome exibido ao usuário", "replaces": "Nome do Sistema"
+    }
+  },
+  "sources": [{
+    "modifiers": [
+      {
+        "exclude": [
+          "**/.git/**", "**/.git.*/**", "**/.vs/**", "**/node_modules/**", "**/bin/**", "**/obj/**",
+          "**/dist/**", "**/.angular/**", "**/.env", "**/*.local.json",
+          ".agents/**", ".claude/**", ".template.config/**", "SPEC-*.md"
+        ]
+      },
+      { "copyOnly": ["**/*.png", "**/*.jpg", "**/*.ico"] }
+    ]
+  }]
+}

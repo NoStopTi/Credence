@@ -1,0 +1,299 @@
+<div [class]="pageClass">
+  <h1 [class]="titleClass">{{ title() }}</h1>
+
+  <app-admin-nav current="users" />
+
+  <a [routerLink]="routes.users" class="mt-4 inline-block text-sm text-primary hover:underline">
+    {{ labels.backToList }}
+  </a>
+
+  @if (loadError()) {
+    <p [class]="errorClass" role="alert">{{ loadError() }}</p>
+  }
+
+  <!-- Identificação -->
+  <section [class]="sectionClass">
+    <h2 class="text-lg font-semibold text-text">{{ labels.identification }}</h2>
+
+    <form (ngSubmit)="onSubmit()" class="mt-4 grid gap-4 sm:grid-cols-2">
+      <div>
+        <label [class]="labelClass" for="user-name">{{ labels.name }}</label>
+        <input id="user-name" type="text" [formField]="userForm.name" [class]="inputClass" />
+        @if (userForm.name().touched() && userForm.name().invalid()) {
+          <p [class]="fieldErrorClass">{{ userForm.name().errors()[0]?.message }}</p>
+      }
+      </div>
+
+      <div>
+        <label [class]="labelClass" for="user-email">{{ labels.email }}</label>
+        <input id="user-email" type="email" [formField]="userForm.email" [class]="inputClass" />
+        @if (userForm.email().touched() && userForm.email().invalid()) {
+          <p [class]="fieldErrorClass">{{ userForm.email().errors()[0]?.message }}</p>
+      }
+      </div>
+
+      @if (!isEditMode()) {
+        <div>
+          <label [class]="labelClass" for="user-password">{{ labels.password }}</label>
+          <input
+            id="user-password"
+            type="text"
+            autocomplete="off"
+            [value]="passwordDraft()"
+            (input)="onPasswordInput($event)"
+            [class]="inputClass"
+          />
+          <p class="mt-1 text-xs text-text-muted">{{ labels.passwordHint }}</p>
+          @if (passwordDraftError()) {
+            <p [class]="fieldErrorClass">{{ passwordDraftError() }}</p>
+          }
+        </div>
+
+        <div class="flex items-end">
+          <label class="flex items-center gap-2 text-sm text-text">
+            <input
+              type="checkbox"
+              class="h-4 w-4 accent-primary"
+              [checked]="model().confirmEmail"
+              (change)="onConfirmEmailToggle($event)"
+            />
+            {{ labels.confirmEmail }}
+          </label>
+        </div>
+      }
+
+      <div class="sm:col-span-2">
+        <button type="submit" [disabled]="isLoading()" [class]="primaryButtonClass">
+          {{ isEditMode() ? labels.save : labels.create }}
+        </button>
+      </div>
+    </form>
+
+    @if (formError()) {
+      <p [class]="errorClass" role="alert">{{ formError() }}</p>
+    }
+    @if (formMessage()) {
+      <p [class]="successClass" role="status">{{ formMessage() }}</p>
+    }
+    @if (generatedPassword()) {
+      <div [class]="successClass" role="status">
+        <strong>{{ labels.generatedPasswordLabel }}</strong>
+        <code [class]="secretClass">{{ generatedPassword() }}</code>
+        <span class="mt-1 block text-xs">{{ labels.generatedPasswordHint }}</span>
+      </div>
+    }
+  </section>
+
+  <!-- Papéis -->
+  <section [class]="sectionClass">
+    <h2 class="text-lg font-semibold text-text">{{ labels.roles }}</h2>
+    <p class="mt-1 text-sm text-text-muted">{{ labels.rolesHint }}</p>
+
+    <div class="mt-4 grid gap-2 sm:grid-cols-2">
+      @for (role of roles(); track role.id) {
+        <label class="flex items-start gap-2 text-sm text-text">
+          <input
+            type="checkbox"
+            class="mt-1 h-4 w-4 accent-primary"
+            [checked]="isRoleSelected(role.id)"
+            (change)="toggleRole(role.id)"
+          />
+          <span>
+            {{ role.name }}
+            <span class="block text-xs text-text-muted">
+              {{ role.permissionCodes.length }} {{ labels.permissionCountSuffix }}
+            </span>
+          </span>
+        </label>
+      } @empty {
+        <p class="text-sm text-text-muted">{{ labels.noRoles }}</p>
+      }
+    </div>
+
+    @if (isEditMode()) {
+      <button
+        type="button"
+        [disabled]="isLoading()"
+        (click)="saveRoles()"
+        [class]="primaryButtonClass + ' mt-4'"
+      >
+        {{ labels.saveRoles }}
+      </button>
+    }
+  </section>
+
+  @if (detail(); as user) {
+    <!-- Situação da conta -->
+    <section [class]="sectionClass">
+      <h2 class="text-lg font-semibold text-text">{{ labels.summary }}</h2>
+
+      <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <dt class="text-text-muted">{{ labels.statusLabel }}</dt>
+          <dd class="text-text">{{ statusLabels[user.status] }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.emailConfirmedLabel }}</dt>
+          <dd class="text-text">{{ user.isEmailConfirmed ? labels.yes : labels.no }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.twoFactorLabel }}</dt>
+          <dd class="text-text">{{ user.twoFactorEnabled ? labels.yes : labels.no }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.sessionLabel }}</dt>
+          <dd class="text-text">{{ user.hasActiveSession ? labels.yes : labels.no }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.passwordExpiresLabel }}</dt>
+          <dd class="text-text">
+            {{ user.passwordExpiresAt | dateTimeBr }}
+            @if (user.isPasswordExpired) {
+              <span class="ml-1 text-error">({{ labels.passwordExpiredLabel }})</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.failedAttemptsLabel }}</dt>
+          <dd class="text-text">{{ user.failedLoginAttempts }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.createdAtLabel }}</dt>
+          <dd class="text-text">{{ user.createdAt | dateTimeBr }}</dd>
+        </div>
+        <div>
+          <dt class="text-text-muted">{{ labels.lastLoginLabel }}</dt>
+          <dd class="text-text">
+            {{ user.lastLoginAt ? (user.lastLoginAt | dateTimeBr) : labels.never }}
+          </dd>
+        </div>
+      </dl>
+
+      <h3 class="mt-6 text-sm font-semibold text-text">{{ labels.effectivePermissions }}</h3>
+      @if (user.effectivePermissionCodes.length > 0) {
+        <div class="mt-2 flex flex-wrap gap-1">
+          @for (code of user.effectivePermissionCodes; track code) {
+            <span class="rounded-full bg-bg px-2 py-1 font-mono text-xs text-text">{{ code }}</span>
+          }
+        </div>
+      } @else {
+        <p class="mt-2 text-sm text-text-muted">{{ labels.noPermissions }}</p>
+      }
+    </section>
+
+    <!-- Ações administrativas -->
+    <section [class]="sectionClass">
+      <h2 class="text-lg font-semibold text-text">{{ labels.dangerZone }}</h2>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label [class]="labelClass" for="reset-password">{{ labels.resetPassword }}</label>
+          <input
+            id="reset-password"
+            type="text"
+            autocomplete="off"
+            [value]="passwordDraft()"
+            (input)="onPasswordInput($event)"
+            [class]="inputClass"
+          />
+          <p class="mt-1 text-xs text-text-muted">{{ labels.resetPasswordHint }}</p>
+          @if (passwordDraftError()) {
+            <p [class]="fieldErrorClass">{{ passwordDraftError() }}</p>
+          }
+
+          <label class="mt-2 flex items-center gap-2 text-sm text-text">
+            <input
+              type="checkbox"
+              class="h-4 w-4 accent-primary"
+              [checked]="requireChangeOnNextLogin()"
+              (change)="onRequireChangeToggle($event)"
+            />
+            {{ labels.requireChange }}
+          </label>
+
+          <button
+            type="button"
+            [disabled]="isLoading()"
+            (click)="resetPassword()"
+            [class]="secondaryButtonClass + ' mt-3'"
+          >
+            {{ labels.resetPassword }}
+          </button>
+        </div>
+
+        <div class="flex flex-col items-start gap-2">
+          @if (!user.isEmailConfirmed) {
+            <button
+              type="button"
+              [disabled]="isLoading()"
+              (click)="resendConfirmation()"
+              [class]="secondaryButtonClass"
+            >
+              {{ labels.resendConfirmation }}
+            </button>
+            <button
+              type="button"
+              [disabled]="isLoading()"
+              (click)="confirmEmailNow()"
+              [class]="secondaryButtonClass"
+            >
+              {{ labels.confirmEmailNow }}
+            </button>
+          }
+          @if (user.hasActiveSession) {
+            <button
+              type="button"
+              [disabled]="isLoading()"
+              (click)="revokeSessions()"
+              [class]="secondaryButtonClass"
+            >
+              {{ labels.revokeSessions }}
+            </button>
+          }
+          @if (user.twoFactorEnabled) {
+            <button
+              type="button"
+              [disabled]="isLoading()"
+              (click)="disableTwoFactor()"
+              [class]="secondaryButtonClass"
+            >
+              {{ labels.disableTwoFactor }}
+            </button>
+          }
+          @if (isDeleteConfirmVisible()) {
+            <p class="text-sm text-error">{{ labels.deleteConfirm }}</p>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                [disabled]="isLoading()"
+                (click)="deleteUser()"
+                [class]="dangerButtonClass"
+              >
+                {{ labels.confirmDelete }}
+              </button>
+              <button type="button" (click)="cancelDelete()" [class]="secondaryButtonClass">
+                {{ labels.cancelDelete }}
+              </button>
+            </div>
+          } @else {
+            <button
+              type="button"
+              [disabled]="isLoading()"
+              (click)="requestDelete()"
+              [class]="dangerButtonClass"
+            >
+              {{ labels.deleteUser }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (actionError()) {
+        <p [class]="errorClass" role="alert">{{ actionError() }}</p>
+      }
+      @if (actionMessage()) {
+        <p [class]="successClass" role="status">{{ actionMessage() }}</p>
+      }
+    </section>
+  }
+</div>

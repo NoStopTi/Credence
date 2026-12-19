@@ -1,5 +1,5 @@
 # Etapa 1: build
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /src
 COPY package.json package-lock.json ./
@@ -11,6 +11,6 @@ RUN npm run build
 FROM nginx:alpine AS runtime
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /src/dist/credence/browser /usr/share/nginx/html
+COPY --from=build /src/dist/skeleton-app/browser /usr/share/nginx/html
 
 EXPOSE 80

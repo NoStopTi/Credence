@@ -3,10 +3,7 @@ import { adminGuard } from './core/guards/admin.guard';
 import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  {
-    path: '',
-    loadChildren: () => import('./marketing/routes').then((m) => m.MARKETING_ROUTES),
-  },
+  { path: '', pathMatch: 'full', redirectTo: 'account' },
   {
     path: 'auth',
     loadChildren: () => import('./auth/routes').then((m) => m.AUTH_ROUTES),

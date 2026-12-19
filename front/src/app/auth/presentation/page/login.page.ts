@@ -4,11 +4,12 @@ import { email, form, FormField, required, submit } from '@angular/forms/signals
 import { AuthFacade } from '../../application/facade/auth.facade';
 import { extractApiErrorMessage } from '../../../shared/http/api-error';
 import { AuthCardComponent } from '../components/auth-card/auth-card.component';
+import { PasswordInputComponent } from '../../../shared/ui/password-input/password-input.component';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [FormField, RouterLink, AuthCardComponent],
+  imports: [FormField, RouterLink, AuthCardComponent, PasswordInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './login.page.html',
 })

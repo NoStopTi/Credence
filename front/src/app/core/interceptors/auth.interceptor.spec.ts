@@ -10,7 +10,10 @@ import { AuthFacade } from '../../auth/application/facade/auth.facade';
 describe('authInterceptor', () => {
   let http: HttpClient;
   let httpMock: HttpTestingController;
-  let authFacade: { getAccessToken: ReturnType<typeof vi.fn>; refreshAccessToken: ReturnType<typeof vi.fn> };
+  let authFacade: {
+    getAccessToken: ReturnType<typeof vi.fn>;
+    refreshAccessToken: ReturnType<typeof vi.fn>;
+  };
   let router: { navigate: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {

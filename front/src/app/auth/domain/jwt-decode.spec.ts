@@ -1,4 +1,8 @@
-import { decodeAccessTokenClaims, isAccessTokenExpired, sessionFromAccessToken } from './jwt-decode';
+import {
+  decodeAccessTokenClaims,
+  isAccessTokenExpired,
+  sessionFromAccessToken,
+} from './jwt-decode';
 
 function buildFakeJwt(payload: Record<string, unknown>): string {
   const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));

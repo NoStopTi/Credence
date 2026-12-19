@@ -14,7 +14,9 @@ describe('LoginUseCase', () => {
       twoFactorTemporaryToken: null,
     };
     const repository: Partial<AuthRepository> = { login: vi.fn().mockResolvedValue(loginResult) };
-    TestBed.configureTestingModule({ providers: [{ provide: AUTH_REPOSITORY, useValue: repository }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: AUTH_REPOSITORY, useValue: repository }],
+    });
 
     const useCase = TestBed.inject(LoginUseCase);
     const result = await useCase.execute({ email: 'a@x.com', password: 'x' });

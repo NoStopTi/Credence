@@ -7,7 +7,9 @@ describe('RefreshSessionUseCase', () => {
   it('delega o refresh token e retorna os novos tokens', async () => {
     const tokens = { accessToken: 'a', refreshToken: 'r', expiresAt: '2030-01-01' };
     const repository: Partial<AuthRepository> = { refresh: vi.fn().mockResolvedValue(tokens) };
-    TestBed.configureTestingModule({ providers: [{ provide: AUTH_REPOSITORY, useValue: repository }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: AUTH_REPOSITORY, useValue: repository }],
+    });
 
     const result = await TestBed.inject(RefreshSessionUseCase).execute('old-refresh');
 

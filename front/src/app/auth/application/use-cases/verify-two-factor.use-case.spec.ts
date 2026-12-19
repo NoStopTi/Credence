@@ -13,8 +13,12 @@ describe('VerifyTwoFactorUseCase', () => {
       requiresTwoFactor: false,
       twoFactorTemporaryToken: null,
     };
-    const repository: Partial<AuthRepository> = { verifyTwoFactor: vi.fn().mockResolvedValue(loginResult) };
-    TestBed.configureTestingModule({ providers: [{ provide: AUTH_REPOSITORY, useValue: repository }] });
+    const repository: Partial<AuthRepository> = {
+      verifyTwoFactor: vi.fn().mockResolvedValue(loginResult),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: AUTH_REPOSITORY, useValue: repository }],
+    });
 
     const input = { userId: '1', temporaryToken: 'temp', code: '123456' };
     const result = await TestBed.inject(VerifyTwoFactorUseCase).execute(input);

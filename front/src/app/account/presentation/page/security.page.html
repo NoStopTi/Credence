@@ -1,13 +1,12 @@
 <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-  <h1 class="text-3xl font-semibold text-text">Segurança da conta</h1>
+  <h1 class="text-2xl font-semibold text-text sm:text-3xl">Segurança da conta</h1>
   <p class="mt-2 text-text-muted">
-    Gerencie a verificação em duas etapas (2FA) por aplicativo autenticador (Google
-    Authenticator, Authy, 1Password, etc.).
+    Gerencie a verificação em duas etapas (2FA) por aplicativo autenticador (Google Authenticator,
+    Authy, 1Password, etc.).
   </p>
   <p class="mt-2 text-xs text-text-muted">
-    A API ainda não expõe se o 2FA já está ativo nesta conta — se ele já estiver ativado, a
-    ativação abaixo retornará um aviso; se não estiver, a desativação retornará um aviso
-    equivalente.
+    A API ainda não expõe se o 2FA já está ativo nesta conta — se ele já estiver ativado, a ativação
+    abaixo retornará um aviso; se não estiver, a desativação retornará um aviso equivalente.
   </p>
 
   <section class="mt-8 rounded-2xl border border-border bg-bg p-6 shadow-sm">
@@ -55,7 +54,10 @@
           </div>
 
           @if (setupError()) {
-            <p class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
+            <p
+              class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error"
+              role="alert"
+            >
               {{ setupError() }}
             </p>
           }
@@ -63,7 +65,7 @@
           <button
             type="submit"
             [disabled]="isConfirming()"
-            class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+            class="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {{ isConfirming() ? 'Confirmando...' : 'Confirmar ativação' }}
           </button>
@@ -82,7 +84,7 @@
         type="button"
         [disabled]="isStartingSetup()"
         (click)="startSetup()"
-        class="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+        class="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
       >
         {{ isStartingSetup() ? 'Iniciando...' : 'Iniciar ativação' }}
       </button>
@@ -116,7 +118,10 @@
         </div>
 
         @if (disableError()) {
-          <p class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error" role="alert">
+          <p
+            class="rounded-lg border border-error/30 bg-error/10 p-3 text-sm text-error"
+            role="alert"
+          >
             {{ disableError() }}
           </p>
         }

@@ -5,8 +5,12 @@ import { AUTH_REPOSITORY, type AuthRepository } from '../../domain/repositories/
 
 describe('ConfirmEmailUseCase', () => {
   it('delega o token para o repositório', async () => {
-    const repository: Partial<AuthRepository> = { confirmEmail: vi.fn().mockResolvedValue(undefined) };
-    TestBed.configureTestingModule({ providers: [{ provide: AUTH_REPOSITORY, useValue: repository }] });
+    const repository: Partial<AuthRepository> = {
+      confirmEmail: vi.fn().mockResolvedValue(undefined),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: AUTH_REPOSITORY, useValue: repository }],
+    });
 
     await TestBed.inject(ConfirmEmailUseCase).execute('tok-123');
 

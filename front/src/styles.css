@@ -1,42 +1,68 @@
 @import 'tailwindcss';
+@import './theme.css';
 
 /*
- * Tokens de marca — No Stop TI (ver .ai/DESIGN_SYSTEM.md §3.1).
- * Tailwind v4: chaves --color-* geram utilitários automaticamente
- * (bg-primary, text-primary, border-primary, etc.). Nunca usar hex solto
- * em classes (bg-[#178A63]) — sempre estes tokens.
+ * Alvo de toque mínimo de 44×44px (CLAUDE.md, regra 11) para todo controle, também os que um
+ * sistema novo criar. Fica na camada base: qualquer utilitário no template continua prevalecendo.
  */
-@theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+@layer base {
+  a[href],
+  button,
+  select,
+  summary,
+  input:not([type='checkbox'], [type='radio'], [type='hidden']) {
+    min-height: calc(var(--spacing) * 11);
+    min-width: calc(var(--spacing) * 11);
+  }
 
-  --color-primary: #178a63;
-  --color-primary-hover: #0f6b4c;
-  --color-secondary: #64748b;
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-error: #dc2626;
-  --color-bg: #ffffff;
-  --color-bg-subtle: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
+  a[href] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
+    min-height: calc(var(--spacing) * 11);
+  }
 }
 
-/* Dark mode: mesmos tokens semânticos, valores próprios (nunca #000/#fff puros). */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-primary: #22c58d;
-    --color-primary-hover: #4ade9f;
-    --color-secondary: #94a3b8;
-    --color-success: #22c55e;
-    --color-warning: #f59e0b;
-    --color-error: #f87171;
-    --color-bg: #0f172a;
-    --color-bg-subtle: #1e293b;
-    --color-border: #334155;
-    --color-text: #f1f5f9;
-    --color-text-muted: #94a3b8;
-  }
+/*
+ * Reforços estruturais do alto contraste: em telas de baixa fidelidade, diferença de cor sozinha
+ * não distingue elementos — bordas e sublinhado dão o contorno que a cor não entrega.
+ */
+:root[data-theme='high-contrast'] :is(button, [role='button'], input, select, textarea) {
+  border-width: 2px;
+}
+
+:root[data-theme='high-contrast'] a:not([class*='btn']) {
+  text-decoration: underline;
+}
+
+:root[data-theme='high-contrast'] :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/*
+ * Halo das telas de autenticação: dois brilhos difusos por trás do campo de partículas. Fica aqui, e não numa classe utilitária com hex solto no template, porque
+ * a cor sai do token `--color-accent` (DESIGN_SYSTEM.md §8).
+ */
+.brand-hero-glow {
+  background:
+    radial-gradient(
+      60% 55% at 15% 20%,
+      color-mix(in oklab, var(--color-accent) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 60% at 85% 85%,
+      color-mix(in oklab, var(--color-accent) 20%, transparent),
+      transparent 70%
+    );
+}
+
+/* Em monitor de baixa fidelidade o degradê vira uma mancha suja: no alto contraste ele some. */
+:root[data-theme='high-contrast'] .brand-hero-glow {
+  background: none;
 }
 
 body {

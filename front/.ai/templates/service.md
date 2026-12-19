@@ -4,19 +4,19 @@ Vive em: `<feature>/application/use-cases/` (ver [folder.rules.md](../rules/fold
 
 ```ts
 import { inject, Injectable } from '@angular/core';
-import { EMPLOYEE_REPOSITORY } from '../../domain/repositories/employee.repository';
-import type { Employee } from '../../domain/models/employee.model';
+import { PRODUCT_REPOSITORY } from '../../domain/repositories/product.repository';
+import type { Product } from '../../domain/models/product.model';
 
 @Injectable({ providedIn: 'root' })
-export class CreateEmployeeUseCase {
-  private readonly repository = inject(EMPLOYEE_REPOSITORY);
+export class CreateProductUseCase {
+  private readonly repository = inject(PRODUCT_REPOSITORY);
 
-  async execute(input: CreateEmployeeInput): Promise<Employee> {
+  async execute(input: CreateProductInput): Promise<Product> {
     return this.repository.create(input);
   }
 }
 
-export interface CreateEmployeeInput {
+export interface CreateProductInput {
   readonly name: string;
   readonly email: string;
 }

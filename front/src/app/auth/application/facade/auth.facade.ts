@@ -13,14 +13,16 @@ import { ConfirmEmailUseCase } from '../use-cases/confirm-email.use-case';
 import { ConfirmTwoFactorUseCase } from '../use-cases/confirm-two-factor.use-case';
 import { DisableTwoFactorUseCase } from '../use-cases/disable-two-factor.use-case';
 import { LoginUseCase } from '../use-cases/login.use-case';
+import { LogoutUseCase } from '../use-cases/logout.use-case';
 import { RefreshSessionUseCase } from '../use-cases/refresh-session.use-case';
 import { RegisterUseCase } from '../use-cases/register.use-case';
 import { RequestPasswordResetUseCase } from '../use-cases/request-password-reset.use-case';
 import { ResetPasswordUseCase } from '../use-cases/reset-password.use-case';
 import { SetupTwoFactorUseCase } from '../use-cases/setup-two-factor.use-case';
 import { VerifyTwoFactorUseCase } from '../use-cases/verify-two-factor.use-case';
+import { STORAGE_PREFIX } from '../../../core/config/app-identity.constants';
 
-const REFRESH_TOKEN_STORAGE_KEY = 'credence.refreshToken';
+const REFRESH_TOKEN_STORAGE_KEY = `${STORAGE_PREFIX}.refreshToken`;
 
 /**
  * Fonte única de verdade da sessão no cliente. O access token vive só em
@@ -33,6 +35,7 @@ const REFRESH_TOKEN_STORAGE_KEY = 'credence.refreshToken';
 export class AuthFacade {
   private readonly registerUseCase = inject(RegisterUseCase);
   private readonly loginUseCase = inject(LoginUseCase);
+  private readonly logoutUseCase = inject(LogoutUseCase);
   private readonly confirmEmailUseCase = inject(ConfirmEmailUseCase);
   private readonly refreshSessionUseCase = inject(RefreshSessionUseCase);
   private readonly requestPasswordResetUseCase = inject(RequestPasswordResetUseCase);
@@ -48,10 +51,13 @@ export class AuthFacade {
 
   readonly session = this._session.asReadonly();
   readonly isAuthenticated = computed(() => this._session() !== null);
-  readonly isAdmin = computed(() =>
-    (this._session()?.permissions ?? []).includes(IDENTITY_ADMIN_PERMISSION),
-  );
+  readonly isAdmin = computed(() => this.hasPermission(IDENTITY_ADMIN_PERMISSION));
   readonly isLoading = this._isLoading.asReadonly();
+
+  /** Lê a sessão atual: dentro de um `computed`, reage à troca de usuário. */
+  hasPermission(code: string): boolean {
+    return this._session()?.permissions.includes(code) ?? false;
+  }
 
   getAccessToken(): string | null {
     return this._accessToken();
@@ -124,7 +130,23 @@ export class AuthFacade {
     return this.disableTwoFactorUseCase.execute(code);
   }
 
-  logout(): void {
+  /**
+   * Encerra a sessão nos dois lados. A chamada ao servidor é best-effort: se ela falhar (rede
+   * caída, token já expirado), o estado local ainda precisa ser limpo — do contrário o usuário
+   * continuaria "logado" numa sessão que não existe mais.
+   */
+  async logout(): Promise<void> {
+    try {
+      await this.logoutUseCase.execute();
+    } catch {
+      // Ignorado de propósito: ver o comentário acima.
+    } finally {
+      this.clearSession();
+    }
+  }
+
+  /** Descarta apenas o estado local da sessão, sem chamar o servidor. */
+  clearSession(): void {
     this._session.set(null);
     this._accessToken.set(null);
     localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
@@ -141,7 +163,7 @@ export class AuthFacade {
       this.applyTokens(tokens);
       return tokens.accessToken;
     } catch {
-      this.logout();
+      this.clearSession();
       return null;
     }
   }

@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { AdminFacade } from './admin.facade';
+import { ADMIN_REPOSITORY } from '../../domain/repositories/admin.repository';
+import { createAdminRepositoryStub } from '../use-cases/testing/admin-repository.stub';
 import { AssignRoleUseCase } from '../use-cases/assign-role.use-case';
 import { CreateClientUseCase } from '../use-cases/create-client.use-case';
 import { CreateRoleUseCase } from '../use-cases/create-role.use-case';
@@ -46,6 +48,9 @@ describe('AdminFacade', () => {
     reactivateClientUseCase = { execute: vi.fn().mockResolvedValue(undefined) };
     TestBed.configureTestingModule({
       providers: [
+        // Os use cases que este spec não substitui resolvem a porta real; o stub evita que
+        // cada método novo da AdminFacade quebre o teste por falta de provider.
+        { provide: ADMIN_REPOSITORY, useValue: createAdminRepositoryStub() },
         { provide: LockUserUseCase, useValue: lockUserUseCase },
         { provide: UnlockUserUseCase, useValue: unlockUserUseCase },
         { provide: CreateRoleUseCase, useValue: createRoleUseCase },

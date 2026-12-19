@@ -1,0 +1,12 @@
+{
+  "/v1": {
+    "target": "http://localhost:5240",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/health": {
+    "target": "http://localhost:5240",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
