@@ -1,6 +1,6 @@
 # Front
 
-Angular 21 (standalone, zoneless, Tailwind CSS v4, Signal Forms).
+Angular 22 (standalone, zoneless, Tailwind CSS v4, Signal Forms).
 
 ```powershell
 npm ci

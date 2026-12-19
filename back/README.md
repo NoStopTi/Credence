@@ -4,11 +4,11 @@ Emite e valida os tokens do sistema, para usuários e para clients de API.
 
 ## Stack
 
-- .NET 9, ASP.NET Core Minimal APIs
+- .NET 11, ASP.NET Core Minimal APIs
 - Camadas: `Domain` / `Application` / `Infrastructure` / `Api`
-- MySQL (`Pomelo.EntityFrameworkCore.MySql`), mediator próprio, `FluentValidation`, `BCrypt.Net-Next`,
+- MySQL (`Microting.EntityFrameworkCore.MySql`), mediator próprio, `FluentValidation`, `BCrypt.Net-Next`,
   `Otp.NET`, `MailKit`
-- `SkeletonApp.Domain.Tests` (xUnit)
+- `SkeletonApp.Domain.Tests` (xUnit v3)
 
 ## Configuração
 
@@ -39,11 +39,12 @@ O banco e o Mailpit podem vir do compose: `docker compose --profile dev up -d db
 ## Migrations
 
 ```powershell
+dotnet tool restore          # uma vez: instala o dotnet-ef do projeto
 dotnet ef migrations add <Nome> --project SkeletonApp.Infrastructure --startup-project SkeletonApp.Api `
   --output-dir SharedContext/Data/Migrations
 dotnet ef database update --project SkeletonApp.Infrastructure --startup-project SkeletonApp.Api
 ```
 
 A API não aplica migration ao subir. O `database update` usa o banco de `DATABASE_ENVIRONMENT`:
-confira a variável antes de rodar. A versão do servidor usada pelo `dotnet ef` é a 8.0.36, ou a de
+confira a variável antes de rodar. A versão do servidor usada pelo `dotnet ef` é a 9.7.4, ou a de
 `MYSQL_SERVER_VERSION`.

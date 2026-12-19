@@ -1,6 +1,6 @@
 # Nome do Sistema
 
-Base de acesso em .NET 9 + Angular: cadastro, login, confirmação de e-mail, recuperação de senha,
+Base de acesso em .NET 11 + Angular: cadastro, login, confirmação de e-mail, recuperação de senha,
 2FA (TOTP), bloqueio por tentativas, perfil e administração de usuários, papéis, permissões e
 clients de API.
 
@@ -19,10 +19,13 @@ Depois, siga "Rodar o sistema" dentro da pasta criada.
 <!--#endif -->
 ## Rodar o sistema
 
+Pré-requisitos: SDK do .NET 11, Node.js 24.18 ou mais novo e Docker.
+
 ```powershell
 cp .env.example .env        # preencher as senhas e as duas chaves, sempre novas
 docker compose --profile dev up -d --build
 cd back
+dotnet tool restore
 dotnet ef database update --project SkeletonApp.Infrastructure --startup-project SkeletonApp.Api
 ```
 
@@ -50,6 +53,17 @@ WHERE u.email = '<seu e-mail>' AND r.name = 'Administrator';
 
 A promoção é manual de propósito: um endpoint público para isso deixaria qualquer um virar
 administrador. Entre de novo em seguida, porque a permissão só vai em token novo.
+
+## Manter atualizado
+
+Antes de criar um sistema novo, rode no esqueleto:
+
+- em `back/`: `dotnet list package --outdated` e `dotnet list package --vulnerable --include-transitive`;
+- em `front/`: `npm outdated` e `npm audit`.
+
+Angular sobe sempre por `npx ng update @angular/core @angular/cli`, uma versão principal por vez, e o
+TypeScript fica no que o Angular aceitar. Ao subir o .NET, confira **primeiro** se o conector MySQL
+(`Microting.EntityFrameworkCore.MySql`) já tem versão para ele: é o que costuma atrasar.
 
 ## O que cada sistema define
 

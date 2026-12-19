@@ -1,6 +1,6 @@
 # SkeletonApp — Front
 
-Frontend Angular 21 (standalone, zoneless, Tailwind CSS v4, Signal Forms) que consome a API .NET em `../back` (bounded context `UserContext`: registro, login, 2FA/TOTP, confirmação de e-mail, reset de senha, lock/unlock de conta). Este repositório tem uma "constituição" de engenharia em `.ai/`, para que qualquer IA (Claude Code, Copilot, Cursor) e qualquer novo desenvolvedor sigam a mesma arquitetura.
+Frontend Angular 22 (standalone, zoneless, Tailwind CSS v4, Signal Forms) que consome a API .NET em `../back` (bounded context `UserContext`: registro, login, 2FA/TOTP, confirmação de e-mail, reset de senha, lock/unlock de conta). Este repositório tem uma "constituição" de engenharia em `.ai/`, para que qualquer IA (Claude Code, Copilot, Cursor) e qualquer novo desenvolvedor sigam a mesma arquitetura.
 
 Rodar localmente: `npm start` (proxy.dev.conf.json encaminha `/v1` e `/health` para `http://localhost:5240` — suba o `SkeletonApp.Api` antes). `npm test` roda os specs (Vitest).
 
