@@ -1,6 +1,7 @@
 using SkeletonApp.Application.UserContext.Services.Abstractions;
 using SkeletonApp.Application.UserContext.Settings;
 using SkeletonApp.Infrastructure.UserContext.Settings;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.Extensions.Options;
@@ -63,7 +64,7 @@ public sealed class EmailService(
         if (!string.IsNullOrEmpty(_settings.Username))
             await client.AuthenticateAsync(_settings.Username, _settings.Password, cancellationToken);
 
-        await client.SendAsync(message, cancellationToken);
+        await client.SendAsync(new SendRequest(message), cancellationToken);
         await client.DisconnectAsync(quit: true, cancellationToken);
     }
 }

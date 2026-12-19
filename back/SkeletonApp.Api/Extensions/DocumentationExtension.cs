@@ -1,6 +1,6 @@
 using SkeletonApp.Application.UserContext.Settings;
 using Microsoft.Extensions.Options;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 namespace SkeletonApp.Api.Extensions;
 
@@ -23,14 +23,13 @@ public static class DocumentationExtension
                     Description = "API de autenticação e gerenciamento de usuários"
                 };
 
-                document.Components ??= new OpenApiComponents();
-                document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+                document.AddComponent<IOpenApiSecurityScheme>("Bearer", new OpenApiSecurityScheme
                 {
                     Type = SecuritySchemeType.Http,
                     Scheme = "bearer",
                     BearerFormat = "JWT",
                     Description = "Informe o token JWT no formato: Bearer {token}"
-                };
+                });
 
                 return Task.CompletedTask;
             });
@@ -46,12 +45,9 @@ public static class DocumentationExtension
                     operation.Security =
                     [
                         new OpenApiSecurityRequirement
-                {
-                    [new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
-                    }] = []
-                }
+                        {
+                            [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = []
+                        }
                     ];
                 }
 

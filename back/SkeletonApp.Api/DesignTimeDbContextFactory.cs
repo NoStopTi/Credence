@@ -15,7 +15,7 @@ namespace SkeletonApp.Api;
 public sealed class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     private const string DesignTimeConnectionString = "Server=localhost;Database=design_time;User=root;Password=";
-    private const string DefaultServerVersion = "8.0.36";
+    private const string DefaultServerVersion = "9.7.4";
     private const string ServerVersionVariable = "MYSQL_SERVER_VERSION";
 
     public AppDbContext CreateDbContext(string[] args)

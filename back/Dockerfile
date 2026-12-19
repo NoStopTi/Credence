@@ -1,7 +1,7 @@
 #Etapa 1 build
 
 # Etapa 1: build
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 
 RUN apt-get update && \
     apt-get install -y iputils-ping && \
@@ -13,7 +13,7 @@ RUN dotnet restore
 RUN dotnet publish -c Release -o /app/publish
 
 # Etapa 2: runtime
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 
 # 🔑 Garante que o ASP.NET escute na porta 80

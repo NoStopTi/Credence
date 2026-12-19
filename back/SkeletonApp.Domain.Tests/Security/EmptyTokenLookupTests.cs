@@ -15,17 +15,17 @@ public class EmptyTokenLookupTests
     [InlineData(null)]
     [InlineData("")]
     public async Task RefreshToken_Empty_FindsNobody(string? token) =>
-        Assert.Null(await _repository.FindByRefreshTokenAsync(token!));
+        Assert.Null(await _repository.FindByRefreshTokenAsync(token!, TestContext.Current.CancellationToken));
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     public async Task EmailConfirmationToken_Empty_FindsNobody(string? token) =>
-        Assert.Null(await _repository.FindByEmailConfirmationTokenAsync(token!));
+        Assert.Null(await _repository.FindByEmailConfirmationTokenAsync(token!, TestContext.Current.CancellationToken));
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     public async Task PasswordResetToken_Empty_FindsNobody(string? token) =>
-        Assert.Null(await _repository.FindByPasswordResetTokenAsync(token!));
+        Assert.Null(await _repository.FindByPasswordResetTokenAsync(token!, TestContext.Current.CancellationToken));
 }

@@ -2,7 +2,7 @@ name: skeleton-app
 
 services:
   db:
-    image: mysql:8.0
+    image: mysql:9.7
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina no .env}
@@ -22,7 +22,7 @@ services:
 
   # Caixa de e-mail de mentira: tudo que o sistema envia aparece em http://localhost:8025
   mail:
-    image: axllent/mailpit:v1.27
+    image: axllent/mailpit:v1.35
     profiles: ["dev"]
     ports:
       - "127.0.0.1:${MAIL_UI_PORT:-8025}:8025"
