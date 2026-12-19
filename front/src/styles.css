@@ -2,6 +2,30 @@
 @import './theme.css';
 
 /*
+ * Alvo de toque mínimo de 44×44px (CLAUDE.md, regra 11) para todo controle, também os que um
+ * sistema novo criar. Fica na camada base: qualquer utilitário no template continua prevalecendo.
+ */
+@layer base {
+  a[href],
+  button,
+  select,
+  summary,
+  input:not([type='checkbox'], [type='radio'], [type='hidden']) {
+    min-height: calc(var(--spacing) * 11);
+    min-width: calc(var(--spacing) * 11);
+  }
+
+  a[href] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  label:has(> input:is([type='checkbox'], [type='radio'])) {
+    min-height: calc(var(--spacing) * 11);
+  }
+}
+
+/*
  * Reforços estruturais do alto contraste: em telas de baixa fidelidade, diferença de cor sozinha
  * não distingue elementos — bordas e sublinhado dão o contorno que a cor não entrega.
  */

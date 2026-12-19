@@ -17,7 +17,7 @@ import { AUTH_HERO } from './auth-card.constants';
   imports: [LogoComponent, ParticleFieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden bg-ink">
+    <section class="relative isolate min-h-[calc(100dvh-4rem)] overflow-hidden bg-ink">
       <app-particle-field />
       <div class="brand-hero-glow pointer-events-none absolute inset-0"></div>
 

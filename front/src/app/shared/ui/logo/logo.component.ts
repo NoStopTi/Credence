@@ -45,7 +45,7 @@ import { LOGO_ASSETS, LOGO_WORDMARK } from './logo.constants';
         </span>
       </span>
     } @else {
-      <span class="inline-flex items-center gap-2">
+      <span class="flex min-w-0 items-center gap-2">
         @if (showArtwork()) {
           <img
             [src]="assets.markSource"
@@ -59,7 +59,7 @@ import { LOGO_ASSETS, LOGO_WORDMARK } from './logo.constants';
           />
         }
         <span
-          class="font-extrabold tracking-tight"
+          class="truncate font-extrabold tracking-tight"
           [class]="nameClass()"
           [style.font-size.px]="height() * 0.62"
           >{{ wordmark.name }}</span

@@ -31,11 +31,11 @@ export const HEADER_LINK_CLASS =
   'hover:bg-ink-soft hover:text-ink-text';
 
 export const HEADER_BUTTON_CLASS =
-  'flex min-h-11 items-center rounded-xl border border-ink-border px-4 text-sm font-medium ' +
+  'min-h-11 items-center rounded-xl border border-ink-border px-4 text-sm font-medium ' +
   'text-ink-text transition hover:bg-ink-soft';
 
 export const HEADER_PRIMARY_BUTTON_CLASS =
-  'flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary ' +
+  'min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary ' +
   'transition hover:bg-primary-hover';
 
 export const HEADER_ICON_BUTTON_CLASS =

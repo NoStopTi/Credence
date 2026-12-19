@@ -27,13 +27,13 @@ import {
   template: `
     <header [class]="surfaceClass">
       <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <a routerLink="/" class="flex shrink-0 items-center" [attr.aria-label]="labels.home">
-          <app-logo [height]="26" tone="ink" />
+        <a routerLink="/" class="flex min-w-0 items-center" [attr.aria-label]="labels.home">
+          <app-logo class="min-w-0" [height]="26" tone="ink" />
         </a>
 
-        <nav class="ml-auto flex items-center gap-2 sm:gap-3">
+        <nav class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
           @if (authFacade.isAuthenticated()) {
-            <span class="hidden text-sm text-ink-muted md:inline">
+            <span class="hidden text-sm text-ink-muted lg:inline">
               {{ labels.greeting }}, {{ authFacade.session()?.name }}
             </span>
 
@@ -48,69 +48,96 @@ import {
 
             <app-theme-toggle tone="ink" />
 
-            <button type="button" (click)="logout()" [class]="buttonClass">
-              {{ labels.logout }}
-            </button>
-
             <button
               type="button"
-              (click)="toggleMenu()"
-              [attr.aria-label]="menuLabel()"
-              [attr.aria-expanded]="isMenuOpen()"
-              [attr.aria-controls]="mobileMenuId"
-              [class]="iconButtonClass"
+              (click)="logout()"
+              class="hidden sm:flex"
+              [class]="buttonClass"
             >
-              <svg
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                class="h-5 w-5"
-              >
-                @if (isMenuOpen()) {
-                  <path d="M18 6 6 18M6 6l12 12" />
-                } @else {
-                  <path d="M3 6h18M3 12h18M3 18h18" />
-                }
-              </svg>
+              {{ labels.logout }}
             </button>
           } @else {
             <app-theme-toggle tone="ink" />
-            <a routerLink="/auth/login" [class]="buttonClass">{{ labels.login }}</a>
-            <a routerLink="/auth/register" [class]="primaryButtonClass">{{ labels.register }}</a>
+            <a routerLink="/auth/login" class="hidden sm:flex" [class]="buttonClass">{{
+              labels.login
+            }}</a>
+            <a routerLink="/auth/register" class="hidden sm:flex" [class]="primaryButtonClass">{{
+              labels.register
+            }}</a>
           }
+
+          <button
+            type="button"
+            (click)="toggleMenu()"
+            [attr.aria-label]="menuLabel()"
+            [attr.aria-expanded]="isMenuOpen()"
+            [attr.aria-controls]="mobileMenuId"
+            [class]="iconButtonClass"
+          >
+            <svg
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              class="h-5 w-5"
+            >
+              @if (isMenuOpen()) {
+                <path d="M18 6 6 18M6 6l12 12" />
+              } @else {
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              }
+            </svg>
+          </button>
         </nav>
       </div>
 
-      @if (isMenuOpen() && authFacade.isAuthenticated()) {
+      @if (isMenuOpen()) {
         <nav
           [id]="mobileMenuId"
           class="border-t border-ink-border px-4 pb-4 pt-2 sm:hidden"
           [attr.aria-label]="labels.openMenu"
         >
           <ul class="flex flex-col gap-1">
-            <li>
-              <a routerLink="/account" (click)="closeMenu()" [class]="linkClass">{{
-                labels.panel
-              }}</a>
-            </li>
-            <li>
-              <a routerLink="/account/profile" (click)="closeMenu()" [class]="linkClass">{{
-                labels.profile
-              }}</a>
-            </li>
-            <li>
-              <a routerLink="/account/security" (click)="closeMenu()" [class]="linkClass">{{
-                labels.security
-              }}</a>
-            </li>
-            @if (authFacade.isAdmin()) {
+            @if (authFacade.isAuthenticated()) {
               <li>
-                <a routerLink="/admin" (click)="closeMenu()" [class]="linkClass">{{
-                  labels.admin
+                <a routerLink="/account" (click)="closeMenu()" [class]="linkClass">{{
+                  labels.panel
+                }}</a>
+              </li>
+              <li>
+                <a routerLink="/account/profile" (click)="closeMenu()" [class]="linkClass">{{
+                  labels.profile
+                }}</a>
+              </li>
+              <li>
+                <a routerLink="/account/security" (click)="closeMenu()" [class]="linkClass">{{
+                  labels.security
+                }}</a>
+              </li>
+              @if (authFacade.isAdmin()) {
+                <li>
+                  <a routerLink="/admin" (click)="closeMenu()" [class]="linkClass">{{
+                    labels.admin
+                  }}</a>
+                </li>
+              }
+              <li>
+                <button type="button" (click)="logout()" class="w-full" [class]="linkClass">
+                  {{ labels.logout }}
+                </button>
+              </li>
+            } @else {
+              <li>
+                <a routerLink="/auth/login" (click)="closeMenu()" [class]="linkClass">{{
+                  labels.login
+                }}</a>
+              </li>
+              <li>
+                <a routerLink="/auth/register" (click)="closeMenu()" [class]="linkClass">{{
+                  labels.register
                 }}</a>
               </li>
             }
